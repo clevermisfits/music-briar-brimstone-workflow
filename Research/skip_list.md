@@ -85,3 +85,22 @@ Videos already evaluated on YouTube Music (don't re-count; new uploads from thes
 - qGXAKYAk35I, Kf6hRcVLpCE, tAe3pB3slxY, XiK16a61lnE, SXlXEzWdzHw, cBsusi93v38, 0W4an1m54rU, OywKGmxIQfc, XoNR9aFIyMU, yTRJuvg48Kw, o_Qc_vUr6HU, fiwnjcUvXyM, 5Y6ZTIrGYsw
 
 Reddit: not checked (reddit.com is blocked in the built-in browser pane).
+
+## 2026-12-02 (YouTube Music, Valentine's window)
+
+Concepts scored `SKIP` (re-test at the Valentine's 2028 window, or sooner with new evidence):
+- Anti-Valentine dark country breakup (49): no country entry on `anti valentine song` yet; worth a Short test
+- Dark country love duet (49): fold into "Wanted Man's Valentine" as a `duet` persona option
+- Barbara Allen rose-and-briar revival (48): established folk versions dominate
+- Ghost lover (40), jealous-heart murder ballad (39): no search signal
+
+Keywords with no useful YouTube Music signal:
+- `murder ballad love`, `southern gothic love` (no autocomplete); `dark valentine` (films/anime noise); `ghost love song` (Nightwish / regional-language results)
+
+Out-of-lane channels & themes:
+- Gradine Toto, Fally Ipupa (rumba); Big Bleezy (rap anti-Valentine)
+
+Videos already evaluated on YouTube Music (don't re-count; new uploads from these channels still count):
+- HZwUEsJKOgs, 4v55SbTwPwY, n0Ky2gIRdb8, m_SaAphD_zY, xYbyF3jdTcE, Y--JpF_bdiE, vPwbHb2eKNg, hv-DTwywusE, mleZUqpsmr4, 8YMlkDrACIo, 1JuSGqE4be4, SKIOkSe2kXY, BxQdl9cP3e0, Y4Zva9VIWck
+
+Reddit: not checked (Claude in Chrome was not connected).
