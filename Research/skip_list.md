@@ -44,3 +44,44 @@ Out-of-lane / non-target channels & themes:
 
 Videos already evaluated on YouTube Music (don't re-count; new uploads from these channels still count):
 - mZB4juzS0eI, EH0VcaPPHsU, EzjuagS3kpw, VCBwbaNajjQ, k7Ehn70URhA, 93TRVAh938E, pW5zEJPedRA, CzHMoiWnd7w, XHRlDfpl2kg, K1uSejipk10, dHcQGjKzeCU, wQOQ8IBkqKo, 8q-hz5GXSVc, 4u8QydRAf2w, oLR13PdCOiU, itSVDaArv7w, koNg-jUmX4o, US6j61kAjp8, blfh27ZqQ6I, _UJWTxO49SA, rgulJZYGb0A
+
+## 2026-12-02 (YouTube Music, Christmas window)
+
+Concepts scored `SKIP` (re-test at the Christmas 2027 window, drafting opens Sep 27, 2027):
+- Appalachian dark carol revival (58): near-miss; needs vidIQ search volume or a fresh small-channel single on `appalachian christmas carols`
+- Black Christmas / sad Southern Gothic Christmas song (56): near-miss; needs comment evidence or a November outlier pull on `dark christmas song`
+- Dark country Carol of the Bells (46): established versions dominate; English lyrics not public domain
+- Outlaw gospel nativity (42): no Christmas search signal
+- Dark country Christmas, jailhouse / roadside bar (38): flooded with new AI albums at under 600 plays
+- Southern Gothic Christmas (35): no autocomplete, no traction
+
+Keywords with no YouTube Music autocomplete:
+- `southern gothic christmas`, `christmas murder ballad`, `sad country christmas`, `christmas gospel dark`
+
+Out-of-lane channels & themes:
+- Aiyun (nightcore pop, 143K monthly audience); rap Christmas (Afroman, Gucci Mane, BigXthaPlug); metal / trap / house Christmas playlists; "Lonesome Christmas" blues standard versions
+
+Videos already evaluated on YouTube Music (don't re-count; new uploads from these channels still count):
+- UyYLmW8-Koo, rqckx0TOZyY, R_apKP2Eltc, f6VfXY-bzUE, _CZyv8EEb7E, IAtal2uQqxs, cFFXg9ZznT8, EhFWxCVwMj4, yjVdAy8H1Mc, ZIzlTp5UWCY, xRK0knY4zRI, YombEe6kgbQ, qETEtxSBxwY, 8e053byCIN0, 13h5Y-pyA5c, TB3vr6oa5cE, Gz05-TNsC1M, 11orn746-pM
+
+Reddit: not checked (reddit.com is blocked in the built-in browser pane).
+
+## 2026-12-02 (YouTube Music, New Year's window)
+
+Concepts scored `SKIP` (re-test at the New Year's 2027 window, drafting opens Nov 5, 2027):
+- Last call at midnight (58): near-miss; try `last call` as a year-round angle; needs Justin Lee's release date and a second small-channel breakout
+- New Year's Day, the morning after (48): Charlie Robison owns the title
+- Auld Lang Syne dark country waltz (47): established versions dominate
+- Alone on New Year's Eve (36), the outlaw's resolution (34), dark country New Year (29): no search signal
+
+Keywords with no useful YouTube Music signal:
+- `sad new years` (no autocomplete), `new year dark` (band-name noise), `dark country new year` (Songs tab all noise)
+
+Out-of-lane channels & themes:
+- outlaw country rap "Last Call" uploads (Dark Country World, The Outlaw Country Rapper, Delilah Outlaw, Dark Outlaw Girl, Country Rap Life, County Shift)
+- Hillbilly Hellfire is over the audience cap (163K monthly): benchmark only, not skip-listed
+
+Videos already evaluated on YouTube Music (don't re-count; new uploads from these channels still count):
+- qGXAKYAk35I, Kf6hRcVLpCE, tAe3pB3slxY, XiK16a61lnE, SXlXEzWdzHw, cBsusi93v38, 0W4an1m54rU, OywKGmxIQfc, XoNR9aFIyMU, yTRJuvg48Kw, o_Qc_vUr6HU, fiwnjcUvXyM, 5Y6ZTIrGYsw
+
+Reddit: not checked (reddit.com is blocked in the built-in browser pane).
