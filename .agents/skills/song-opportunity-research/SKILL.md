@@ -45,6 +45,10 @@ Fill these from the user's message. Anything not given takes the default; state 
 
 Keep **Dark Country** constant every week so its momentum can be compared run to run. Swap the other seed slot (or the angle) for an experimental modifier each week: a narrative angle, a listening context, or a sub-genre blend from the vocabulary below. Before choosing, read the newest reports in `Research/` and pick a modifier that was not used in the last 3 runs, so effort and credits are not spent rediscovering the same videos. Start with the newest report's "Next run suggestions" section. Near-miss concepts (55–64) that lacked comment evidence are good candidates for the rotated slot. Say which seed is constant and which rotated.
 
+### Check the seasonal calendar
+
+Before choosing the rotated seed, read `Research/seasonal_calendar.md`. If a window's **Start drafting by** date falls within the next 6 weeks, or has passed while its **Release by** date has not, that window's angle takes the rotated slot (e.g. `dark christmas song`, `ghost ballad`, `soldier ballad`), unless the last 3 runs already covered it. Say which window it is and how many days remain to its drafting and release deadlines. If a window is already past its submit date, say so and suggest re-promoting an existing catalog song or a Shorts-only teaser instead of a new release.
+
 ### Genre search vocabulary
 
 Use these for Stage 1 YTM queries and Stage 2 vidIQ `keyword` / `titleQuery` / `query` values. Pick the phrase per seed that best fits this week's angle.
@@ -99,7 +103,7 @@ Run after the YouTube Music steps, in the browser on `https://old.reddit.com` (f
 
 6. **Listener request threads (2 searches):** Search r/ifyoulikeblank and r/musicsuggestions for the core seed and the rotated seed, e.g. `https://old.reddit.com/r/ifyoulikeblank/search?q=dark+country&restrict_sr=on&sort=new&t=month`. For each in-lane thread record subreddit, title, date, upvotes, comment count, and URL; what the poster asked for in your own words (a mood, theme, era, or "songs like <artist>"); and indie artists or songs that two or more repliers recommended. Look those artists up on YouTube Music (step 3) before they count as outlier proof.
 7. **Genre subreddits (4–6):** Browse **Top → past week** and then **New** on r/altcountry, r/Americana, r/outlawcountry, r/SouthernGothic, r/Appalachia, and r/bluegrass (swap in r/folk or r/murderballads for a matching rotated angle). Record recurring themes and imagery, indie releases getting real engagement (upvotes and comment count), complaints and gaps ("nobody writes X anymore", "need more Y"), and AI-music sentiment as a risk. On the first run, note which subreddits exist and are active (a post in the last week); add dead or off-topic ones to the skip list.
-8. **Upcoming media & seasonal hooks (2 searches):** Search Reddit-wide, e.g. `https://old.reddit.com/search?q=%22southern+gothic%22+series&sort=new&t=month` and the same for `western game` or `appalachian horror film`. Record announced shows, games, and films in the lane with a release date in the next 8 weeks (title, date, source thread URL) and the listening context each creates. Note seasonal dates in that window too (Halloween, revival season, Christmas for dark carols). Only list releases the thread itself confirms; mark rumors as rumors.
+8. **Upcoming media & seasonal hooks (2 searches):** Search Reddit-wide, e.g. `https://old.reddit.com/search?q=%22southern+gothic%22+series&sort=new&t=month` and the same for `western game` or `appalachian horror film`. Record announced shows, games, and films in the lane with a release date in the next 8 weeks (title, date, source thread URL) and the listening context each creates. Add any `Research/seasonal_calendar.md` window whose drafting date falls in the next 8 weeks, and note Reddit threads asking for seasonal playlists as evidence for that window's timing. Only list releases the thread itself confirms; mark rumors as rumors.
 
 Reddit findings feed scoring as demand (criterion 3) and timing (criterion 4) evidence; they never earn criterion 1 points on their own. A concept that comes only from Reddit must be checked on YouTube Music autocomplete and the Songs tab before it is scored.
 
@@ -158,13 +162,13 @@ Verdicts (from the rubric): `GREENLIGHT` 80–100 (full track plus a Shorts teas
 1. **Run & Credit Summary:**
    - Stage 1 (default): state `0 vidIQ credits used (Direct YouTube Music + Reddit via browser)`, and whether the Reddit pulse completed or was skipped (and why).
    - Stage 2 (vidIQ): each call made (tool, main parameters, Stage 1 target, credits), total spent, balance remaining (from a closing `vidiq_balance`), plus a **YouTube Music vs. vidIQ Comparison** table.
-2. **Reddit Pulse** (Stage 1): a table of in-lane request threads (Subreddit, Thread title, Date, Upvotes / Comments, What was asked, URL); recurring genre-subreddit themes and gaps; and an **Upcoming calendar** of shows, games, films, and seasonal dates in the next 8 weeks with the listening context each creates.
+2. **Reddit Pulse** (Stage 1): a table of in-lane request threads (Subreddit, Thread title, Date, Upvotes / Comments, What was asked, URL); recurring genre-subreddit themes and gaps; and an **Upcoming calendar** of shows, games, films, and seasonal windows (from `Research/seasonal_calendar.md`) in the next 8 weeks, with the listening context each creates and, for seasonal windows, the drafting, submit, and release deadlines.
 3. **Ranked opportunity matrix** (Markdown table): Rank, Song Concept, Target Keyword / Query, Search Vol / Comp (`N/A` in Stage 1 unless citing a dated prior vidIQ baseline), Outlier Ratio Evidence, Total Score (/100), Verdict.
 4. **Top 3 actionable song briefs** (only concepts scoring 65+, i.e. `GREENLIGHT` or `TEST SHORT`; say so if fewer qualify). For a `TEST SHORT` brief, make the draft command a demo: add `-Duration 45 -Variations 2` and lyrics for only the hook section.
    - **Working title:** YouTube-search friendly with a clickable hook.
    - **Core musical direction:** sub-genre blend, tempo and energy, vocal style, matched to a preset and persona.
    - **Lyrical / narrative premise:** an original story grounded in the comment/playlist/Reddit themes.
-   - **Release timing** (only if an upcoming-calendar entry applies): the show, game, film, or date to release ahead of.
+   - **Release timing** (only if an upcoming-calendar entry applies): the show, game, film, or seasonal window to release ahead of, with its start-drafting, submit-to-Symphonic, and release-by dates.
    - **Primary & secondary keywords:** from YTM autocomplete/playlists (and vidIQ when Stage 2 ran).
    - **30-second Shorts hook idea:** the chorus or lyric moment to test first, described (lyrics are written later, originally).
    - **Draft command:** a ready-to-run line for this repo, e.g.
@@ -175,7 +179,7 @@ Verdicts (from the rubric): `GREENLIGHT` 80–100 (full track plus a Shorts teas
 5. **Skip List additions:** `SKIP` concepts with their scores (mark near-misses 55–64 to re-test once they have comment evidence), dead keywords, queries that returned noise, the **video IDs** already evaluated, Reddit threads already mined, and dead or off-topic subreddits. Skip-list whole channels only when they are out of lane (e.g. biker rock, gym anthems, trap/metal covers). In-lane competitor channels stay searchable, so their next breakout still counts.
 6. **Targeted vidIQ Follow-Up Queue (Stage 1) / Next run suggestions (Both Stages):**
    - In Stage 1: list the exact video IDs, near-miss concepts (55–64), and 2–3 word keywords (including Reddit-requested topics) to hand off if the user later requests a vidIQ run.
-   - In both: which seed or angle to rotate in next week (with a reason from this run's evidence) and any query changes that would cut noise.
+   - In both: which seed or angle to rotate in next week (with a reason from this run's evidence), any query changes that would cut noise, and the next seasonal deadline from `Research/seasonal_calendar.md`.
 
 ## Save the run
 
@@ -186,6 +190,8 @@ Verdicts (from the rubric): `GREENLIGHT` 80–100 (full track plus a Shorts teas
 - Leave committing to the user.
 
 ## Keeping the loop sharp
+
+- **Seasonal calendar upkeep:** in the first run of each December, roll `Research/seasonal_calendar.md` forward a year as its "Every year" section describes (recompute the dates with PowerShell rather than by hand). If a run's evidence shows a demand window starting earlier or later than the table says, propose the change to the user.
 
 - **Stage 2 vidIQ balance check:** Check that the closing `vidiq_balance` dropped by exactly the credits tallied. If the drop is larger, a step fanned out into extra calls. Tell the user to check `app.vidiq.com → Account Settings → MCP → Recent Activity`, and cap that phase's item count lower in this file.
 - **Calibration:** when the user reports a released song's 28-day click-through rate and average percentage viewed, add a row to `Research/calibration.md` (song, release date, run report it came from, rubric score per criterion, CTR, average % viewed). Once it has 5 or more rows, check the calibration rule in [rubric.md](rubric.md) at the start of each run and propose any weight change to the user.

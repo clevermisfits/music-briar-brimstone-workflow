@@ -6,6 +6,7 @@ Song-idea research for Briar & Brimstone, made by the `song-opportunity-research
 |---|---|
 | `<YYYY-MM-DD>-song-opportunities.md` | One weekly run (YouTube Music direct + Reddit pulse by default, or `vidIQ` enrichment when requested): Reddit pulse and upcoming calendar, ranked opportunity matrix, song briefs with `New-SongDraft.ps1` commands, evidence |
 | `skip_list.md` | Themes, keywords and channels to leave out of future runs; each run appends to it |
+| `seasonal_calendar.md` | Holiday and seasonal demand windows (Valentine's, Easter, patriotic days, Halloween, Christmas, and more) with start-drafting, submit-to-Symphonic, and release-by dates and genre angles; rolled forward each December |
 | `calibration.md` | Released songs' rubric scores next to their 28-day CTR and average % viewed, used to re-weight the rubric after 5 releases |
 
 The scoring bands and verdict thresholds (80+ `GREENLIGHT`, 65–79 `TEST SHORT`, under 65 `SKIP`) are in `.claude/skills/song-opportunity-research/rubric.md`.
