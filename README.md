@@ -39,6 +39,8 @@ Personas: `male-baritone` (gravelly, weathered), `female-alto` (haunting, smoky)
 | `DawPrompts/` | Reusable MorningDAW MCP prompts for session setup and the genre mix chain |
 | `Docs/` | Runbooks and architecture notes |
 | `Lyrics/` | Song lyric and structure text files (provenance in `Lyrics/README.md`) |
+| `Research/` | Weekly song-opportunity reports and the research skip list |
+| `.claude/skills/song-opportunity-research/` | Claude Code skill: weekly vidIQ research for new song ideas in the genre (ask for "this week's song research") |
 | `studio.config.example.json` | Template for the local config (no personal paths) |
 | `CLAUDE.md` | Project rules for Claude Code sessions |
 

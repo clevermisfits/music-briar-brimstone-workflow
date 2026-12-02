@@ -27,6 +27,10 @@ Briar & Brimstone is a Dark Country, Southern Gothic and Appalachian Outlaw musi
 - Duet songs hold both singers in one vocal stem; do not RVC-convert them (it would turn both voices into one).
 - Traditional / public-domain lyrics are released with `-LyricsSource Traditional` and credited as arrangements only.
 
+## Song Research
+- New song ideas come from the `song-opportunity-research` skill (`.claude/skills/song-opportunity-research/SKILL.md`): vidIQ outliers, comments and keywords, scored into briefs with `New-SongDraft.ps1` commands. Reports go to `Research/`; `Research/skip_list.md` carries over between runs.
+- vidIQ calls spend the user's credits: always run the skill's pre-flight balance check and stay inside the chosen budget.
+
 ## Operating Rules
 - Never guess ComfyUI node class names, input keys, or widget indices. Always inspect `http://127.0.0.1:8188/object_info` before generating workflow JSONs.
 - Keep all intermediate audio lossless (WAV). Never convert to MP3 during pipeline stages.
