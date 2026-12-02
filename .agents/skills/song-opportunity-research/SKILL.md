@@ -11,7 +11,7 @@ All research goes through the vidIQ MCP tools (server `vidiq`, tools `vidiq_*`; 
 
 ## Weekly inputs
 
-Fill these from the user's message. Anything not given takes the default; state the final inputs in one short block before the pre-flight check. Ask only if the budget is missing and the user did not say "default".
+Fill these from the user's message. Anything not given takes the default; state the final inputs in one short block before the pre-flight check. Ask only if the budget is missing and the user did not say "default". Call `vidiq_balance` (free) before asking. Work out the per-run allowance (total credits ÷ weekly runs left before `renewableResetsAt`, counting this one), then recommend the largest mode that fits inside it and show that sum in the question. For example, 80 credits two weeks before reset allows about 40 per run, so recommend Lean: Standard would leave nothing for next week.
 
 | Input | Default |
 |---|---|
@@ -19,17 +19,22 @@ Fill these from the user's message. Anything not given takes the default; state 
 | **Genre / Mood Seeds** (2–3 max) | `Dark Country` (the constant core seed), `Southern Gothic`, `Appalachian Outlaw` |
 | **Lyrical / Narrative Angles to Test** (optional) | `murder ballad`, `outlaw anthem`, `revival / hellfire gospel` |
 | **Max Channel Size** | under 100,000 subscribers; prioritize under 25,000 |
-| **Time Window** | last 30 days (`publishedWithin: thisMonth`); widen to `threeMonths` only if fewer than 5 usable outliers appear |
+| **Time Window** | last 30 days (`publishedWithin: thisMonth`); widen to `threeMonths` only if fewer than 5 usable outliers appear, or from the start for the rotated seed if the previous report says the 30-day window was `MIX`-dominated |
 | **Credit Budget Cap** | `Lean` 35, `Standard` 75 (default), `Sprint` 110 (see "Budget modes") |
 | **Skip List** | everything in `Research/skip_list.md`, plus anything the user pastes |
 
 ### Rotate one seed per week
 
-Keep **Dark Country** constant every week so its momentum can be compared run to run. Swap the other seed slot (or the angle) for an experimental modifier each week: a narrative angle, a listening context, or a sub-genre blend from the vocabulary below. Before choosing, read the newest reports in `Research/` and pick a modifier that was not used in the last 3 runs, so credits are not spent rediscovering the same videos. Say which seed is constant and which rotated.
+Keep **Dark Country** constant every week so its momentum can be compared run to run. Swap the other seed slot (or the angle) for an experimental modifier each week: a narrative angle, a listening context, or a sub-genre blend from the vocabulary below. Before choosing, read the newest reports in `Research/` and pick a modifier that was not used in the last 3 runs, so credits are not spent rediscovering the same videos. Start with the newest report's "Next run suggestions" section. Near-miss concepts (55–64) that lacked comment evidence are good candidates for the rotated slot, because one comment pull on their outliers can lift them. Say which seed is constant and which rotated.
 
 ### Genre search vocabulary
 
 Use these as `keyword` / `titleQuery` / `query` values. Pick the phrase per seed that best fits this week's angle; do not spend a call per phrase.
+
+What worked in past runs:
+- **Outlier searches:** phrases ending in `song` or `ballad` (e.g. `southern gothic murder ballad song`) return single songs. Phrases ending in `music` (e.g. `dark country music`) return almost nothing but hour-long mixes.
+- **Shorts searches:** use one seed's phrase. Never join several seeds into one query: `dark country southern gothic murder ballad song` returned horror-story shorts, memes and a kids' song.
+- **`keyword_research`:** use the broad 2–3 word primary phrases (`southern gothic music` returned 40 related rows). Long, specific phrases (`appalachian folk horror song`) come back with under 750 searches and only a few related rows.
 
 | Seed | Primary phrases | Long-tail and adjacent phrases |
 |---|---|---|
@@ -46,9 +51,9 @@ Narrative angles that fit the project's presets: murder ballad, traditional / pu
 3. **One exception, Sprint only:** a single `vidiq_watch_shortform_content` call (10 credits, async via `vidiq_job_poll`) on the strongest Short, TikTok or Reel from Phase 1, to break down its hook scene by scene. Never in Lean or Standard, never more than one.
 4. **Banned for this run:** `vidiq_video_watch` (long-form watch, 25 credits), every generator (`vidiq_generate_*` including music, `vidiq_image_generate`, `vidiq_voiceover_generate`, `vidiq_motion_graphics`, `vidiq_edit_media`), thumbnail and clip tools, and script tools. Never publish, upload, reply, or change anything on any account.
 5. **Signal isolation (anti-fluke filtering).**
-   - Exclude major labels, VEVO, auto-generated `- Topic` channels, and channels over the Max Channel Size, unless you are only comparing a keyword.
+   - Exclude major labels, VEVO, auto-generated `- Topic` channels, and channels over the Max Channel Size, unless you are only comparing a keyword. `- Topic` channels often show huge breakout scores on tiny subscriber counts (36x on 16 subscribers): list them under "Excluded" in the report rather than leaving them out silently.
    - Exclude uploads of established artists' songs (official, lyric videos, re-uploads, covers of famous songs), e.g. Johnny Cash, Tyler Childers, Colter Wall, Sturgill Simpson, Zach Bryan, Chris Stapleton, Hank Williams III, 16 Horsepower, The Devil Makes Three. They prove the genre, not an opening.
-   - Tag long playlists and "1 hour dark country mix" uploads as `MIX`. Note their themes, but never count them as single-song outliers.
+   - Tag long playlists and "1 hour dark country mix" uploads as `MIX`, along with any upload over about 10 minutes (the outliers tool returns each video's duration). A story-song music video up to about 10 minutes still counts as a single. Note `MIX` themes, but never count them as single-song outliers. In this niche the 30-day long-form feed is mostly `AI` mixes, so expect to tag most of it.
    - Tag channels that look AI-generated as `AI` (YouTube's AI label is rarely populated, so judge from the channel). Keep them: they are Briar & Brimstone's most direct competitors. Report them separately in the evidence.
    - Treat a single outlier on one channel as a possible fluke: a concept needs at least two independent channels (or one channel plus clear comment demand) before it can reach the rubric's High band for outlier proof.
 6. **No hallucinated metrics.** Every number in a score cites a figure a vidIQ tool returned: views, subscribers, breakout score, views per hour, search volume, competition, overall score, or a verbatim comment. If a metric is missing, write `N/A` and score that criterion conservatively.
@@ -68,7 +73,7 @@ Standard calls cost 5 credits; `vidiq_balance` and `vidiq_job_poll` are free. Th
 | Phase | Lean (35) | Standard (75) | Sprint (110) |
 |---|---|---|---|
 | 1. YouTube long-form outliers | 1 (core seed) | 2 (core seed; rotated seed) | 3 (one per seed) |
-| 1. YouTube Shorts outliers | 1 (all seeds combined) | 1 (all seeds combined) | 2 (core seed; rotated seed) |
+| 1. YouTube Shorts outliers | 1 (rotated seed, one phrase) | 1 (rotated seed, one phrase) | 2 (core seed; rotated seed) |
 | 1. TikTok / Reels outliers | — | 1 (core seed) | 1 (core seed) |
 | 1. Trending velocity check | — | — | 1 (`vidiq_trending_videos`, core seed, `recentVph`) |
 | 1. Short-form hook breakdown (10 cr) | — | — | 1 (`vidiq_watch_shortform_content` on the top short-form outlier) |
@@ -85,12 +90,14 @@ Cap the item count in each phase as written: no extra comment pages, no extra ke
 - Standard and Sprint: one `vidiq_instagram_tiktok_outlier_search` on the core seed, `embeddingType: concept`, with `audienceQuery` like `Culture/Region: US South and Appalachia, Americana fans; Global: true; Demographics: adults 18-45 into dark country, southern gothic, folk horror and westerns;`. This catches short-form audio themes before they saturate YouTube.
 - Sprint: one `vidiq_trending_videos` with `titleQuery` set to the core seed, `videoFormat: long`, `sortBy: recentVph`, `subscriberCountMax: 100000`. After shortlisting, one `vidiq_watch_shortform_content` on the strongest short-form outlier's full URL, to describe how its hook opens and loops (summarize it; do not transcribe lyrics).
 - Drop anything on the Skip List and anything excluded by signal isolation.
-- If fewer than 5 usable outliers remain, re-run the weakest seed with `publishedWithin: threeMonths`, taking that call from Phase 3's allowance.
+- If fewer than 5 usable outliers remain (`MIX`, `- Topic` and excluded uploads do not count), re-run the weakest seed with `publishedWithin: threeMonths`, taking that call from Phase 3's allowance. Use a phrase ending in `song` or `ballad` for the re-run, and add `minEngagementRate: 0.02`.
 - Shortlist the top **3 to 5 outlier tracks**: views far above the channel's subscribers or its typical upload (use the breakout score the tool returns). For each record: Title, Channel, Subscribers, Views, Breakout score, Upload age, Format (Long-form / Short / TikTok / Reel), Tags (`AI`, `MIX` if any), and the apparent musical and lyrical hook in your own words.
 
 ## Phase 2: Comment mining for listener demand
 
 - `vidiq_video_comments` on the top 2, 4 or 5 shortlisted tracks (Lean, Standard, Sprint), `order: relevance`, `maxResult: 50`. One page per track; never page further.
+- Choose by views, not by breakout score. Small videos have few comments: `maxResult: 50` returned 4 threads on a 6.2K-view song and 15 on an 11.7K-view one. Prefer shortlisted songs with 10K+ views. If none reach 10K, one comment slot may go to the highest-view `MIX` on a shortlisted theme, because mix comments tend to name listening contexts. Its comments count as comment evidence only, never as outlier proof.
+- Record comments that push back on AI vocals (e.g. "get real humans, not AI") as a **risk** in the brief that relies on that track. Briar & Brimstone uses an ACE-Step vocal, so the brief should say to keep the AI-vocal disclosure plain.
 - Standard and Sprint: `vidiq_comment_insights` `mode: discover`, `niche: "dark country and southern gothic music"`.
 - Extract and cluster:
   1. **Explicit requests:** a theme, a sequel, a slower or acoustic version, a female or duet version, an instrumental, a crossover (e.g. "please make one about the flood").
@@ -101,7 +108,8 @@ Cap the item count in each phase as written: no extra comment pages, no extra ke
 ## Phase 3: Low-competition keyword and gap validation
 
 - Form the strongest **3 to 6** candidate concepts from Phases 1–2: genre + narrative angle + listening context, or a request listeners made.
-- `vidiq_keyword_research` `mode: research` on each candidate phrase (it also returns related keywords, so one call can inform several concepts). Use `mode: matching_terms` when a concept needs long-tail variants that keep every seed word.
+- `vidiq_keyword_research` `mode: research`, `limit: 40`, on a broad 2–3 word phrase for each concept. It also returns related keywords, so one call can inform several concepts; the related rows are where usable long-tails come from. Long, specific phrases come back with under 750 searches and few related rows. Use `mode: matching_terms` when a concept needs long-tail variants that keep every seed word.
+- The tool returns `volume` (a 0–100 score, not a search count), `competition`, `overall`, `estimatedMonthlySearch` and `searchDemandGrowthPct`. A null growth value means demand moved less than ±30%, not that data is missing. In the matrix, write Search Vol / Comp as `volume / competition (overall)`, with growth when the tool reports it.
 - Prioritize **competition under 50** with an **overall score of 60+**, or a rising long-tail modifier with clear search intent. Use the field names the tool returns; if it gives no overall score, mark it `N/A`.
 - Flag high-volume but saturated concepts (competition 70+) unless paired with a specific lower-competition angle (e.g. `murder ballad` saturated, `appalachian murder ballad female vocal` open).
 
@@ -126,7 +134,8 @@ Verdicts (from the rubric): `GREENLIGHT` 80–100 (full track plus a Shorts teas
      using only preset and persona names that exist in `Styles/genre_presets.json` (read it first).
    - **Traditional source** (only if the concept revives a traditional song): name it and say whether its public-domain status still needs checking. Never assert public-domain status without a source; the song is released with `-LyricsSource Traditional`.
    - **Evidence log:** outlier titles and links, and the verbatim listener comments behind the brief.
-4. **Skip List additions:** saturated terms and evaluated channels for next week.
+4. **Skip List additions:** `SKIP` concepts with their scores (mark the ones to re-test once they have comment evidence), keywords under 750 searches or with falling demand, queries that returned noise, and the **video IDs** already evaluated. Skip-list whole channels only when they are out of lane (e.g. biker rock, gym anthems). In-lane competitor channels stay searchable, so their next breakout still counts.
+5. **Next run suggestions:** which seed or angle to rotate in next week (with a reason from this run's evidence), and any query changes that would cut noise. The next run reads this section first.
 
 ## Save the run
 
@@ -137,5 +146,5 @@ Verdicts (from the rubric): `GREENLIGHT` 80–100 (full track plus a Shorts teas
 
 ## Keeping the loop sharp
 
-- **First run only:** remind the user to open app.vidiq.com → Account Settings → MCP → Recent Activity and compare each call's real credit cost with this skill's plan. If a step fans out into extra calls, cap that phase's item count lower in this file.
+- **Every run:** check that the closing `vidiq_balance` dropped by exactly the credits you tallied. In the first run (2026-12-01), seven 5-credit calls took the balance from 80 to 45, as planned. If the drop is larger, a step fanned out into extra calls. Tell the user to check app.vidiq.com → Account Settings → MCP → Recent Activity, and cap that phase's item count lower in this file.
 - **Calibration:** when the user reports a released song's 28-day click-through rate and average percentage viewed, add a row to `Research/calibration.md` (song, release date, run report it came from, rubric score per criterion, CTR, average % viewed). Once it has 5 or more rows, check the calibration rule in [rubric.md](rubric.md) at the start of each run and propose any weight change to the user.

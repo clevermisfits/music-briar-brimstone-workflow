@@ -2,6 +2,8 @@
 
 Score every candidate concept against these bands so scores stay consistent week to week. Pick the band the evidence supports, then a number inside it. Each score must cite the vidIQ figures or verbatim comments behind it; a missing metric is `N/A` and lands in the Low band.
 
+For criterion 1, a concept whose only evidence is `MIX` uploads, or one channel's uploads, stays in the Low band (8 at most), however high the breakout score. Hour-long `AI` mixes can post 20x–46x without proving that a single song works. For criterion 3, comments that were not mined count as `N/A`, which lands in the Low band. Say so in the score note, so the next run knows which pull could lift the concept.
+
 Weights can change after calibration (see "Calibration" below); the current weights are the ones in this table.
 
 | Criterion | Weight | Low (weak signal) | Mid (viable signal) | High (strong signal) |
