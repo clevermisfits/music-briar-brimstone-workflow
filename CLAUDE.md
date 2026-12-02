@@ -18,7 +18,7 @@ Briar & Brimstone is a Dark Country, Southern Gothic and Appalachian Outlaw musi
 ## Pipeline Architecture
 1. **ComfyUI Graph A (`Workflows\01_draft_acestep_api.json`):** Fast song drafting with ACE-Step 1.5 (2B tier only) and locked BPM, Key, and Time Signature. Genre style captions and vocal personas come from `Styles\genre_presets.json` (`New-SongDraft.ps1 -Preset/-Persona`).
 2. **ComfyUI Graph B (`Workflows\02_finish_stems_rvc_api.json`):** Runs ONLY on a chosen winning WAV—Mel-Band RoFormer vocal split -> Hybrid Demucs 3-stem instrumental split -> optional RVC v2 vocal swap -> lossless WAV exports.
-3. **MorningDAW + `morningdaw` MCP:** Grid lock, Rhythm-to-MIDI (drums), Melody-to-MIDI (bass/lead), Vocal Strip polish, and MCP-driven mixing/arrangement. The mix prompt defaults to the acoustic option (real bass and drums lead).
+3. **MorningDAW + `morningdaw` MCP:** Grid lock, Rhythm-to-MIDI (drums), Melody-to-MIDI (bass/lead), Vocal Strip polish, and MCP-driven mixing/arrangement. The mix prompt defaults to the acoustic option (real bass and drums lead). For free VST3/CLAP instrument, sampler, loop-slicer, and royalty-free sample recommendations (drums, bass, guitars, folk/roots, synths), refer to `Docs/MORNINGDAW_FREE_INSTRUMENTS.md`.
 4. **Release:** `New-ReleasePackage.ps1` + `Build-FaircampSite.ps1` for artist `Briar & Brimstone`, label `Clever Misfits`, Faircamp at `clevermisfits.com/briar-brimstone/`.
 
 ## Vocals
