@@ -1,8 +1,8 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Registers MorningDAW's built-in MCP server with Claude Code (user scope), reading the port and token
-    from MorningDAW's own settings so the token is never typed or shown.
+    Registers MorningDAW's built-in MCP server with Claude Code and/or Antigravity (user scope),
+    reading the port and token from MorningDAW's own settings so the token is never typed or shown.
 
 .DESCRIPTION
     MorningDAW serves MCP over HTTP at http://127.0.0.1:<port>/mcp and requires the header
@@ -10,12 +10,17 @@
     along the bottom of the Browser (right-hand panel) and switch on "Enable MCP server" (and "Allow
     edits" for the DawPrompts). Preferences > MCP changes the port.
 
-    This script reads the port and token from MorningDAW's settings folder, replaces any existing
-    "morningdaw" registration at user scope, and runs:
-        claude mcp add --scope user --transport http morningdaw http://127.0.0.1:<port>/mcp --header "Authorization: Bearer <token>"
-    Claude Code stores the token in its user config. Re-run this script after "New token" or a port change.
+    This script reads the port and token from MorningDAW's settings folder and registers "morningdaw":
+    - Claude Code (`-Target Claude` or `All`): replaces any existing user-scope registration via
+      `claude mcp add --scope user --transport http morningdaw http://127.0.0.1:<port>/mcp --header "Authorization: Bearer <token>"`.
+    - Antigravity (`-Target Antigravity` or `All`): updates `mcpServers.morningdaw` in
+      `$HOME\.gemini\config\mcp_config.json`.
 
-    Run it yourself in a terminal. It prints the command with the token masked.
+    Re-run this script after "New token" or a port change. Run it yourself in a terminal; it prints
+    the registration details with the token masked.
+
+.PARAMETER Target
+    Which client(s) to register with: `All` (default), `Claude`, or `Antigravity`.
 
 .PARAMETER WhatIf
     Show what would run (token masked) without changing anything.
@@ -25,9 +30,15 @@
 
 .EXAMPLE
     pwsh -File Scripts/Register-MorningDawMcp.ps1
+
+.EXAMPLE
+    pwsh -File Scripts/Register-MorningDawMcp.ps1 -Target Antigravity
 #>
 [CmdletBinding(SupportsShouldProcess)]
-param()
+param(
+    [ValidateSet('All', 'Claude', 'Antigravity')]
+    [string]$Target = 'All'
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -35,7 +46,6 @@ $settings = Join-Path $env:APPDATA 'Morningdew Media\Morningdew MorningDAW\Setti
 function Read-Pref { param([string]$Name) $p = Join-Path $settings "$Name.txt"; if (Test-Path -LiteralPath $p) { (Get-Content -LiteralPath $p -Raw).Trim() } else { '' } }
 
 if (-not (Test-Path -LiteralPath $settings)) { throw "MorningDAW settings folder not found: $settings. Open MorningDAW once first." }
-if (-not (Get-Command claude -CommandType Application -ErrorAction SilentlyContinue)) { throw 'The claude CLI is not on PATH.' }
 
 $enabled = Read-Pref 'pref_mcp_enabled'
 $port = Read-Pref 'pref_mcp_port'
@@ -51,19 +61,59 @@ elseif (-not (Get-NetTCPConnection -State Listen -LocalPort ([int]$port) -ErrorA
     Write-Host "WARNING: nothing is listening on port $port. Is MorningDAW open?" -ForegroundColor Yellow
 }
 
-Write-Host "Command: claude mcp add --scope user --transport http morningdaw $url --header `"Authorization: Bearer $masked`""
-if (-not $PSCmdlet.ShouldProcess('Claude Code user config', 'register the morningdaw MCP server')) { return }
+if ($Target -in 'All', 'Claude') {
+    $claudeCmd = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue
+    if (-not $claudeCmd) {
+        if ($Target -eq 'Claude') { throw 'The claude CLI is not on PATH.' }
+        Write-Host 'Skipping Claude Code: claude CLI is not on PATH.' -ForegroundColor Yellow
+    }
+    else {
+        Write-Host "Command: claude mcp add --scope user --transport http morningdaw $url --header `"Authorization: Bearer $masked`""
+        if ($PSCmdlet.ShouldProcess('Claude Code user config', 'register the morningdaw MCP server')) {
+            $null = & claude mcp get morningdaw 2>&1
+            if ($LASTEXITCODE -eq 0) {
+                Write-Host 'Replacing the existing morningdaw registration in Claude Code.'
+                & claude mcp remove morningdaw --scope user 2>&1 | Out-Null
+            }
+            # The header goes last: --header takes several values and would swallow the name and URL.
+            & claude mcp add --scope user --transport http morningdaw $url --header "Authorization: Bearer $token" 2>&1 |
+                ForEach-Object { "$_".Replace($token, $masked) } | Write-Host
+            if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed (exit $LASTEXITCODE)." }
 
-$null = & claude mcp get morningdaw 2>&1
-if ($LASTEXITCODE -eq 0) {
-    Write-Host 'Replacing the existing morningdaw registration.'
-    & claude mcp remove morningdaw --scope user 2>&1 | Out-Null
+            Write-Host ''
+            & claude mcp list 2>&1 | Where-Object { "$_" -match 'morningdaw' } | ForEach-Object { "$_".Replace($token, $masked) } | Write-Host
+            Write-Host 'Start a new Claude Code session to use the morningdaw tools (servers load when a session starts).' -ForegroundColor Green
+        }
+    }
 }
-# The header goes last: --header takes several values and would swallow the name and URL.
-& claude mcp add --scope user --transport http morningdaw $url --header "Authorization: Bearer $token" 2>&1 |
-    ForEach-Object { "$_".Replace($token, $masked) } | Write-Host
-if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed (exit $LASTEXITCODE)." }
 
-Write-Host ''
-& claude mcp list 2>&1 | Where-Object { "$_" -match 'morningdaw' } | ForEach-Object { "$_".Replace($token, $masked) } | Write-Host
-Write-Host 'Start a new Claude Code session to use the morningdaw tools (servers load when a session starts).' -ForegroundColor Green
+if ($Target -in 'All', 'Antigravity') {
+    $agyConfigPath = Join-Path $HOME '.gemini\config\mcp_config.json'
+    Write-Host "Antigravity MCP config: $agyConfigPath (morningdaw -> $url, token $masked)"
+    if ($PSCmdlet.ShouldProcess($agyConfigPath, 'register the morningdaw MCP server')) {
+        $agyDir = Split-Path -Parent $agyConfigPath
+        if (-not (Test-Path -LiteralPath $agyDir)) { New-Item -ItemType Directory -Path $agyDir -Force | Out-Null }
+
+        if (Test-Path -LiteralPath $agyConfigPath) {
+            $cfg = Get-Content -LiteralPath $agyConfigPath -Raw | ConvertFrom-Json -AsHashtable -Depth 20
+            if (-not $cfg) { $cfg = [ordered]@{} }
+        }
+        else {
+            $cfg = [ordered]@{}
+        }
+
+        if (-not $cfg.Contains('mcpServers') -or -not ($cfg['mcpServers'] -is [System.Collections.IDictionary])) {
+            $cfg['mcpServers'] = [ordered]@{}
+        }
+
+        $cfg['mcpServers']['morningdaw'] = [ordered]@{
+            url     = $url
+            headers = [ordered]@{
+                Authorization = "Bearer $token"
+            }
+        }
+
+        $cfg | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $agyConfigPath -Encoding utf8NoBOM
+        Write-Host 'Updated Antigravity MCP config. Start a new Antigravity session to use the morningdaw tools.' -ForegroundColor Green
+    }
+}
