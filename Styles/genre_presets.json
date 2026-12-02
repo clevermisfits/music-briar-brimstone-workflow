@@ -1,0 +1,69 @@
+{
+  "_about": "Briar & Brimstone style presets for Scripts/New-SongDraft.ps1 (-Preset, -Persona). Each preset gives the ACE-Step style caption plus default BPM, key and time signature; -Bpm, -Key, -TimeSignature and -Persona override them, and -Style text is appended. Keys must be ACE-Step keyscale options ('E minor', 'Bb major', ...). Time signatures: 4/4, 3/4, 6/8 or 2/4. Scripts/Test-Workflows.ps1 checks this file against Workflows/node_schemas.json.",
+  "personas": {
+    "male-baritone": {
+      "description": "Weathered low male lead, outlaw register.",
+      "style": "gravelly weathered male baritone lead vocal, low register, world-weary storytelling delivery, slight Southern drawl"
+    },
+    "female-alto": {
+      "description": "Haunting, smoky female lead, Southern Gothic and murder-ballad register.",
+      "style": "haunting smoky female alto lead vocal, plaintive and close, slight Appalachian twang, restrained vibrato"
+    },
+    "duet": {
+      "description": "Male baritone and female alto trading verses, high-lonesome harmony on the chorus.",
+      "style": "male baritone and female alto duet, trading verses, close high-lonesome two-part harmony on the chorus"
+    }
+  },
+  "presets": {
+    "dark-country": {
+      "description": "Slow-burn outlaw country in a minor key: tremolo baritone guitar, resonator, upright bass, brushes.",
+      "style": "dark country, outlaw country, minor key slow burn, tremolo baritone electric guitar, resonator slide guitar, upright bass, brushed snare and kick, sparse mournful pedal steel, cinematic and brooding",
+      "persona": "male-baritone",
+      "bpm": 76,
+      "bpm_range": [60, 100],
+      "key": "E minor",
+      "time_signature": "4/4",
+      "duration": 180
+    },
+    "southern-gothic": {
+      "description": "Americana noir: pump organ, bowed bass, slide guitar, stomps; eerie and humid.",
+      "style": "southern gothic, americana noir, eerie and humid, pump organ drone, bowed upright bass, slide resonator guitar, foot stomps, distant hand claps, sparse fingerpicked acoustic guitar, slow and ominous",
+      "persona": "female-alto",
+      "bpm": 68,
+      "bpm_range": [56, 90],
+      "key": "D minor",
+      "time_signature": "6/8",
+      "duration": 180
+    },
+    "appalachian-outlaw": {
+      "description": "Driving old-time string band with an outlaw edge: clawhammer banjo, fiddle, stomp and clap.",
+      "style": "appalachian outlaw, driving old-time string band, clawhammer banjo, sawing fiddle, flatpicked acoustic guitar, upright bass slap, stomp and clap percussion, raw and rowdy, modal melody",
+      "persona": "male-baritone",
+      "bpm": 128,
+      "bpm_range": [104, 152],
+      "key": "A minor",
+      "time_signature": "4/4",
+      "duration": 150
+    },
+    "murder-ballad": {
+      "description": "Traditional Appalachian murder-ballad waltz: modal, sparse, lonesome fiddle drone.",
+      "style": "appalachian murder ballad, traditional folk waltz, modal and lonesome, sparse fingerpicked acoustic guitar, droning fiddle, soft upright bass, no drums, intimate and haunting",
+      "persona": "female-alto",
+      "bpm": 88,
+      "bpm_range": [72, 108],
+      "key": "D minor",
+      "time_signature": "3/4",
+      "duration": 180
+    },
+    "brimstone-gospel": {
+      "description": "Dark revival gospel: stomps, claps, pump organ and call-and-response gang vocals.",
+      "style": "dark gospel, southern gothic revival, hellfire sermon energy, heavy foot stomps and hand claps, pump organ, slide resonator guitar, upright bass, call-and-response gang vocals on the chorus",
+      "persona": "duet",
+      "bpm": 96,
+      "bpm_range": [80, 120],
+      "key": "C minor",
+      "time_signature": "4/4",
+      "duration": 180
+    }
+  }
+}

@@ -1,0 +1,2225 @@
+{
+  "_meta": {
+    "generated_utc": "2026-11-27T18:31:45Z",
+    "source": "ComfyUI /object_info",
+    "comfyui_version": "0.46.3",
+    "python_version": "3.13.12",
+    "pytorch_version": "2.12.1+cu130",
+    "node_count": 30,
+    "note": "Dropdowns listing local files were emptied (local_files_stripped). Regenerate with Scripts/Export-NodeSchemas.ps1."
+  },
+  "nodes": {
+    "AudioAdjustVolume": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO",
+            {}
+          ],
+          "volume": [
+            "INT",
+            {
+              "tooltip": "Volume adjustment in decibels (dB). 0 = no change, +6 = double, -6 = half, etc",
+              "default": 1,
+              "min": -100,
+              "max": 100
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "volume"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "AUDIO"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "AudioAdjustVolume",
+      "display_name": "Adjust Audio Volume",
+      "description": "Adjust the volume of the audio by a specified amount in decibels (dB).",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "audio",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "audio gain",
+        "loudness",
+        "audio level"
+      ],
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "AudioCombine": {
+      "input": {
+        "required": {
+          "audio_1": [
+            "AUDIO"
+          ],
+          "audio_2": [
+            "AUDIO"
+          ]
+        },
+        "optional": {
+          "method": [
+            [
+              "add",
+              "mean",
+              "subtract",
+              "multiply",
+              "divide"
+            ],
+            {
+              "default": "add",
+              "tooltip": "The method used to combine the audio waveforms."
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio_1",
+          "audio_2"
+        ],
+        "optional": [
+          "method"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "AUDIO"
+      ],
+      "name": "AudioCombine",
+      "display_name": "AudioCombine",
+      "description": "Combine two audio tracks by overlaying their waveforms.",
+      "python_module": "custom_nodes.audio-separation-nodes-comfyui",
+      "category": "audio",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "AudioCrop": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO"
+          ],
+          "start_time": [
+            "STRING",
+            {
+              "default": "0:00"
+            }
+          ],
+          "end_time": [
+            "STRING",
+            {
+              "default": "1:00"
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "start_time",
+          "end_time"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "AUDIO"
+      ],
+      "name": "AudioCrop",
+      "display_name": "AudioCrop",
+      "description": "Crop (trim) audio to a specific start and end time.",
+      "python_module": "custom_nodes.audio-separation-nodes-comfyui",
+      "category": "audio",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "AudioGetTempo": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO"
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "STRING",
+        "FLOAT",
+        "INTEGER"
+      ],
+      "output_is_list": [
+        false,
+        false,
+        false
+      ],
+      "output_name": [
+        "tempo_string",
+        "tempo_float",
+        "tempo_integer"
+      ],
+      "name": "AudioGetTempo",
+      "display_name": "AudioGetTempo",
+      "description": "Get the tempo (BPM) of audio using onset detection.",
+      "python_module": "custom_nodes.audio-separation-nodes-comfyui",
+      "category": "audio",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "AudioSeparation": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO"
+          ]
+        },
+        "optional": {
+          "chunk_fade_shape": [
+            [
+              "linear",
+              "half_sine",
+              "logarithmic",
+              "exponential"
+            ],
+            {
+              "default": "linear",
+              "tooltip": "Audio is split into segments (chunks) with overlapping areas to ensure smooth transitions. This setting controls the fade effect at these overlaps. Choose Linear for even fading, Half-Sine for a smooth curve, Logarithmic for a quick fade out and slow fade in, or Exponential for a slow fade out and quick fade in."
+            }
+          ],
+          "chunk_length": [
+            "FLOAT",
+            {
+              "default": 10.0,
+              "tooltip": "The length of each segment (chunk) in seconds. Longer chunks may require more memory and MIGHT produce better results."
+            }
+          ],
+          "chunk_overlap": [
+            "FLOAT",
+            {
+              "default": 0.1,
+              "tooltip": "The overlap between each segment (chunk) in seconds. A higher overlap may be necessary if chunks are too short or the audio changes rapidly."
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio"
+        ],
+        "optional": [
+          "chunk_fade_shape",
+          "chunk_length",
+          "chunk_overlap"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO",
+        "AUDIO",
+        "AUDIO",
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "output_name": [
+        "Bass",
+        "Drums",
+        "Other",
+        "Vocals"
+      ],
+      "name": "AudioSeparation",
+      "display_name": "AudioSeparation",
+      "description": "Separate audio into four sources: bass, drums, other, and vocals.",
+      "python_module": "custom_nodes.audio-separation-nodes-comfyui",
+      "category": "audio",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "AudioSpeedShift": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO"
+          ],
+          "rate": [
+            "FLOAT",
+            {
+              "default": 1.0,
+              "min": 0.1,
+              "max": 10.0,
+              "step": 0.1
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "rate"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "AUDIO"
+      ],
+      "name": "AudioSpeedShift",
+      "display_name": "AudioSpeedShift",
+      "description": "Time-stretch or time-compress audio by a given rate. A rate of 2.0 will double the speed of the audio, while a rate of 0.5 will halve the speed.",
+      "python_module": "custom_nodes.audio-separation-nodes-comfyui",
+      "category": "audio",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "AudioTempoMatch": {
+      "input": {
+        "required": {
+          "audio_1": [
+            "AUDIO"
+          ],
+          "audio_2": [
+            "AUDIO"
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio_1",
+          "audio_2"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO",
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false,
+        false
+      ],
+      "output_name": [
+        "AUDIO",
+        "AUDIO"
+      ],
+      "name": "AudioTempoMatch",
+      "display_name": "AudioTempoMatch",
+      "description": "Match the tempo of two audio tracks by time-stretching them both to match the average tempo between them. E.g., if one audio track is 120 BPM and the other is 100 BPM, both will be time-stretched to 110 BPM.",
+      "python_module": "custom_nodes.audio-separation-nodes-comfyui",
+      "category": "audio",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "AudioVideoCombine": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO"
+          ],
+          "video": [
+            "VIDEO"
+          ]
+        },
+        "optional": {
+          "video_start_time": [
+            "STRING",
+            {
+              "default": "0:00",
+              "tooltip": "The video will be trimmed to start at this time. The format is MM:SS."
+            }
+          ],
+          "video_end_time": [
+            "STRING",
+            {
+              "default": "",
+              "tooltip": "The video will be trimmed to end at this time. Leave blank to use the full duration."
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "video"
+        ],
+        "optional": [
+          "video_start_time",
+          "video_end_time"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "VIDEO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "video"
+      ],
+      "name": "AudioVideoCombine",
+      "display_name": "AudioVideoCombine",
+      "description": "Replace the audio of a VIDEO input with a new audio track.",
+      "python_module": "custom_nodes.audio-separation-nodes-comfyui",
+      "category": "audio",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "output_tooltips": [
+        "The combined video."
+      ],
+      "search_aliases": []
+    },
+    "CheckpointLoaderSimple": {
+      "input": {
+        "required": {
+          "ckpt_name": [
+            [],
+            {
+              "tooltip": "The name of the checkpoint (model) to load.",
+              "local_files_stripped": true
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "ckpt_name"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "MODEL",
+        "CLIP",
+        "VAE"
+      ],
+      "output_is_list": [
+        false,
+        false,
+        false
+      ],
+      "output_name": [
+        "MODEL",
+        "CLIP",
+        "VAE"
+      ],
+      "name": "CheckpointLoaderSimple",
+      "display_name": "Load Checkpoint",
+      "description": "Loads a diffusion model checkpoint, diffusion models are used to denoise latents.",
+      "python_module": "nodes",
+      "category": "model/loaders",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "output_tooltips": [
+        "The model used for denoising latents.",
+        "The CLIP model used for encoding text prompts.",
+        "The VAE model used for encoding and decoding images to and from latent space."
+      ],
+      "search_aliases": [
+        "load model",
+        "checkpoint",
+        "model loader",
+        "load checkpoint",
+        "ckpt",
+        "model"
+      ]
+    },
+    "ConditioningZeroOut": {
+      "input": {
+        "required": {
+          "conditioning": [
+            "CONDITIONING"
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "conditioning"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "CONDITIONING"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "CONDITIONING"
+      ],
+      "name": "ConditioningZeroOut",
+      "display_name": "Conditioning Zero Out",
+      "description": "",
+      "python_module": "nodes",
+      "category": "model/conditioning/transform",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": [
+        "null conditioning",
+        "clear conditioning"
+      ]
+    },
+    "EmptyAceStep1.5LatentAudio": {
+      "input": {
+        "required": {
+          "seconds": [
+            "FLOAT",
+            {
+              "default": 120.0,
+              "min": 1.0,
+              "max": 1000.0,
+              "step": 0.01
+            }
+          ],
+          "batch_size": [
+            "INT",
+            {
+              "tooltip": "The number of latent images in the batch.",
+              "default": 1,
+              "min": 1,
+              "max": 4096
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "seconds",
+          "batch_size"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "LATENT"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "LATENT"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "EmptyAceStep1.5LatentAudio",
+      "display_name": "Empty Ace Step 1.5 Latent Audio",
+      "description": "",
+      "python_module": "comfy_extras.nodes_ace",
+      "category": "model/latent/ace",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": null,
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "EmptyAceStepLatentAudio": {
+      "input": {
+        "required": {
+          "seconds": [
+            "FLOAT",
+            {
+              "default": 120.0,
+              "min": 1.0,
+              "max": 1000.0,
+              "step": 0.1
+            }
+          ],
+          "batch_size": [
+            "INT",
+            {
+              "tooltip": "The number of latent images in the batch.",
+              "default": 1,
+              "min": 1,
+              "max": 4096
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "seconds",
+          "batch_size"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "LATENT"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "LATENT"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "EmptyAceStepLatentAudio",
+      "display_name": "Empty Ace Step 1.0 Latent Audio",
+      "description": "",
+      "python_module": "comfy_extras.nodes_ace",
+      "category": "model/latent/ace",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": null,
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "HighQualityAudioSaver": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO"
+          ],
+          "filename_prefix": [
+            "STRING",
+            {
+              "default": "hq_audio"
+            }
+          ],
+          "format": [
+            [
+              "WAV",
+              "AIFF"
+            ],
+            {
+              "default": "WAV"
+            }
+          ],
+          "sample_rate": [
+            [
+              "Input Native",
+              44100,
+              48000,
+              88200,
+              96000,
+              192000
+            ],
+            {
+              "default": "192000"
+            }
+          ],
+          "bit_depth": [
+            [
+              "16-bit",
+              "24-bit",
+              "32-bit float"
+            ],
+            {
+              "default": "24-bit"
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "filename_prefix",
+          "format",
+          "sample_rate",
+          "bit_depth"
+        ]
+      },
+      "is_input_list": false,
+      "output": [],
+      "output_is_list": [],
+      "output_name": [],
+      "name": "HighQualityAudioSaver",
+      "display_name": "Save Audio (High Quality)",
+      "description": "",
+      "python_module": "custom_nodes.ComfyUI-HQ-Audio",
+      "category": "audio",
+      "output_node": true,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "KSampler": {
+      "input": {
+        "required": {
+          "model": [
+            "MODEL",
+            {
+              "tooltip": "The model used for denoising the input latent."
+            }
+          ],
+          "seed": [
+            "INT",
+            {
+              "default": 0,
+              "min": 0,
+              "max": 18446744073709551615,
+              "control_after_generate": true,
+              "tooltip": "The random seed used for creating the noise."
+            }
+          ],
+          "steps": [
+            "INT",
+            {
+              "default": 20,
+              "min": 1,
+              "max": 10000,
+              "tooltip": "The number of steps used in the denoising process."
+            }
+          ],
+          "cfg": [
+            "FLOAT",
+            {
+              "default": 8.0,
+              "min": 0.0,
+              "max": 100.0,
+              "step": 0.1,
+              "round": 0.01,
+              "tooltip": "The Classifier-Free Guidance scale balances creativity and adherence to the prompt. Higher values result in images more closely matching the prompt however too high values will negatively impact quality."
+            }
+          ],
+          "sampler_name": [
+            [
+              "euler",
+              "euler_cfg_pp",
+              "euler_ancestral",
+              "euler_ancestral_cfg_pp",
+              "heun",
+              "heunpp2",
+              "exp_heun_2_x0",
+              "exp_heun_2_x0_sde",
+              "dpm_2",
+              "dpm_2_ancestral",
+              "lms",
+              "dpm_fast",
+              "dpm_adaptive",
+              "dpmpp_2s_ancestral",
+              "dpmpp_2s_ancestral_cfg_pp",
+              "dpmpp_sde",
+              "dpmpp_sde_gpu",
+              "dpmpp_2m",
+              "dpmpp_2m_cfg_pp",
+              "dpmpp_2m_sde",
+              "dpmpp_2m_sde_gpu",
+              "dpmpp_2m_sde_heun",
+              "dpmpp_2m_sde_heun_gpu",
+              "dpmpp_3m_sde",
+              "dpmpp_3m_sde_gpu",
+              "ddpm",
+              "lcm",
+              "ipndm",
+              "ipndm_v",
+              "deis",
+              "cfgpp_ud10_ab",
+              "res_multistep",
+              "res_multistep_cfg_pp",
+              "res_multistep_ancestral",
+              "res_multistep_ancestral_cfg_pp",
+              "gradient_estimation",
+              "gradient_estimation_cfg_pp",
+              "er_sde",
+              "seeds_2",
+              "seeds_3",
+              "sa_solver",
+              "sa_solver_pece",
+              "ddim",
+              "uni_pc",
+              "uni_pc_bh2"
+            ],
+            {
+              "tooltip": "The algorithm used when sampling, this can affect the quality, speed, and style of the generated output."
+            }
+          ],
+          "scheduler": [
+            [
+              "simple",
+              "sgm_uniform",
+              "karras",
+              "exponential",
+              "ddim_uniform",
+              "beta",
+              "normal",
+              "linear_quadratic",
+              "kl_optimal"
+            ],
+            {
+              "tooltip": "The scheduler controls how noise is gradually removed to form the image."
+            }
+          ],
+          "positive": [
+            "CONDITIONING",
+            {
+              "tooltip": "The conditioning describing the attributes you want to include in the image."
+            }
+          ],
+          "negative": [
+            "CONDITIONING",
+            {
+              "tooltip": "The conditioning describing the attributes you want to exclude from the image."
+            }
+          ],
+          "latent_image": [
+            "LATENT",
+            {
+              "tooltip": "The latent image to denoise."
+            }
+          ],
+          "denoise": [
+            "FLOAT",
+            {
+              "default": 1.0,
+              "min": 0.0,
+              "max": 1.0,
+              "step": 0.01,
+              "tooltip": "The amount of denoising applied, lower values will maintain the structure of the initial image allowing for image to image sampling."
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "model",
+          "seed",
+          "steps",
+          "cfg",
+          "sampler_name",
+          "scheduler",
+          "positive",
+          "negative",
+          "latent_image",
+          "denoise"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "LATENT"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "LATENT"
+      ],
+      "name": "KSampler",
+      "display_name": "KSampler",
+      "description": "Uses the provided model, positive and negative conditioning to denoise the latent image.",
+      "python_module": "nodes",
+      "category": "model/sampling",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "output_tooltips": [
+        "The denoised latent."
+      ],
+      "search_aliases": [
+        "sampler",
+        "sample",
+        "generate",
+        "denoise",
+        "diffuse",
+        "txt2img",
+        "img2img"
+      ]
+    },
+    "LoadAudio": {
+      "input": {
+        "required": {
+          "audio": [
+            "COMBO",
+            {
+              "multiselect": false,
+              "options": [],
+              "audio_upload": true,
+              "local_files_stripped": true
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "AUDIO"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "LoadAudio",
+      "display_name": "Load Audio",
+      "description": "",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "audio",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "import audio",
+        "open audio",
+        "audio file"
+      ],
+      "essentials_category": "Audio",
+      "has_intermediate_output": false
+    },
+    "LoadRVCModelNode": {
+      "input": {
+        "required": {
+          "model": [
+            [],
+            {
+              "tooltip": "RVC trained voice model (.pth file). This determines the target voice characteristics.",
+              "local_files_stripped": true
+            }
+          ]
+        },
+        "optional": {
+          "index_mode": [
+            [
+              "auto",
+              "none",
+              "custom"
+            ],
+            {
+              "default": "auto",
+              "tooltip": "How to choose the FAISS index. Auto finds the most likely matching index for the selected model, None disables index usage, and Custom enables manual index selection."
+            }
+          ],
+          "index_file": [
+            [
+              ""
+            ],
+            {
+              "default": "",
+              "tooltip": "Custom FAISS index file (.index). Only used when index mode is Custom.",
+              "local_files_stripped": true
+            }
+          ],
+          "training_artifacts": [
+            "TRAINING_ARTIFACTS",
+            {
+              "tooltip": "Optional output from the unified training node. When connected, the trained RVC model paths are used directly."
+            }
+          ],
+          "auto_download": [
+            "BOOLEAN",
+            {
+              "default": true,
+              "tooltip": "Automatically download model if not found locally"
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "model"
+        ],
+        "optional": [
+          "index_mode",
+          "index_file",
+          "training_artifacts",
+          "auto_download"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "RVC_MODEL",
+        "STRING"
+      ],
+      "output_is_list": [
+        false,
+        false
+      ],
+      "output_name": [
+        "rvc_model",
+        "model_info"
+      ],
+      "name": "LoadRVCModelNode",
+      "display_name": "🎭 Load RVC Character Model",
+      "description": "\n    Load RVC Model - Load trained RVC voice models for conversion\n    \n    Loads RVC (Real-time Voice Conversion) models trained on specific voices.\n    These models learn the vocal characteristics of a target speaker.\n    \n    Key Features:\n    • Supports .pth RVC model files\n    • Optional FAISS index files for better similarity\n    • Auto-download missing models\n    • Model validation and caching\n    \n    Usage:\n    • Connect output to narrator_target on Voice Changer node\n    • Models can be organized in subfolders under ComfyUI/models/RVC/\n    • Index files can sit beside their model or in an .index/ folder\n    \n    Model Guide:\n    • RVC models are speaker-specific (one model per voice)\n    • Higher quality models require more training data\n    • FAISS index improves voice similarity but increases processing time\n    ",
+      "python_module": "custom_nodes.TTS-Audio-Suite",
+      "category": "TTS Audio Suite/🎭 Voice & Character",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "MelBandRoFormerModelLoader": {
+      "input": {
+        "required": {
+          "model_name": [
+            [],
+            {
+              "tooltip": "These models are loaded from the 'ComfyUI/models/diffusion_models' -folder",
+              "local_files_stripped": true
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "model_name"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "MELROFORMERMODEL"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "model"
+      ],
+      "name": "MelBandRoFormerModelLoader",
+      "display_name": "Mel-Band RoFormer Model Loader",
+      "description": "",
+      "python_module": "custom_nodes.ComfyUI-MelBandRoFormer",
+      "category": "Mel-Band RoFormer",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "MelBandRoFormerSampler": {
+      "input": {
+        "required": {
+          "model": [
+            "MELROFORMERMODEL"
+          ],
+          "audio": [
+            "AUDIO"
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "model",
+          "audio"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO",
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false,
+        false
+      ],
+      "output_name": [
+        "vocals",
+        "instruments"
+      ],
+      "name": "MelBandRoFormerSampler",
+      "display_name": "Mel-Band RoFormer Sampler",
+      "description": "",
+      "python_module": "custom_nodes.ComfyUI-MelBandRoFormer",
+      "category": "Mel-Band RoFormer",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "ModelSamplingAuraFlow": {
+      "input": {
+        "required": {
+          "model": [
+            "MODEL"
+          ],
+          "shift": [
+            "FLOAT",
+            {
+              "default": 1.73,
+              "min": 0.0,
+              "max": 100.0,
+              "step": 0.01
+            }
+          ]
+        },
+        "optional": {
+          "sampling": [
+            [
+              "flow",
+              "img_to_img_velocity"
+            ],
+            {
+              "default": "flow",
+              "advanced": true
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "model",
+          "shift"
+        ],
+        "optional": [
+          "sampling"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "MODEL"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "MODEL"
+      ],
+      "name": "ModelSamplingAuraFlow",
+      "display_name": "ModelSamplingAuraFlow",
+      "description": "",
+      "python_module": "comfy_extras.nodes_model_advanced",
+      "category": "model/patch",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "PreviewAudio": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO",
+            {}
+          ]
+        },
+        "hidden": {
+          "prompt": [
+            "PROMPT"
+          ],
+          "extra_pnginfo": [
+            "EXTRA_PNGINFO"
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio"
+        ],
+        "hidden": [
+          "prompt",
+          "extra_pnginfo"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "audio"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "PreviewAudio",
+      "display_name": "Preview Audio",
+      "description": "Preview the audio without saving it to the ComfyUI output directory.",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "audio",
+      "output_node": true,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "preview",
+        "preview audio",
+        "play audio"
+      ],
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "RVCEngineNode": {
+      "input": {
+        "required": {
+          "pitch": [
+            "INT",
+            {
+              "default": 0,
+              "min": -14,
+              "max": 14,
+              "step": 1,
+              "display": "slider",
+              "tooltip": "Pitch shift in semitones. 0=no change, +12=octave up (male→female), -12=octave down (female→male)"
+            }
+          ],
+          "index_ratio": [
+            "FLOAT",
+            {
+              "default": 0.75,
+              "min": 0.0,
+              "max": 1.0,
+              "step": 0.01,
+              "display": "slider",
+              "tooltip": "Index file influence (0.0-1.0). Higher=more like training voice, lower=more like input voice"
+            }
+          ],
+          "consonant_protection": [
+            "FLOAT",
+            {
+              "default": 0.25,
+              "min": 0.0,
+              "max": 0.5,
+              "step": 0.01,
+              "display": "slider",
+              "tooltip": "Consonant protection - Protects speech clarity. Low=voice changes more, High=keeps original pronunciation clearer"
+            }
+          ],
+          "volume_envelope": [
+            "FLOAT",
+            {
+              "default": 0.25,
+              "min": 0.0,
+              "max": 1.0,
+              "step": 0.01,
+              "display": "slider",
+              "tooltip": "Volume envelope mixing - Controls volume patterns. Low=use target voice volume, High=keep original voice volume patterns"
+            }
+          ]
+        },
+        "optional": {
+          "hubert_model": [
+            [
+              "auto: Automatically select best available model",
+              "content-vec-best: Content Vec 768 (Recommended)",
+              "hubert-base-japanese: HuBERT Japanese",
+              "hubert-base-korean: HuBERT Korean",
+              "chinese-hubert-base: Chinese HuBERT Base",
+              "hubert-large: HuBERT Large 1024 (Experimental - Not Recommended)"
+            ],
+            {
+              "default": "auto: Automatically select best available model",
+              "tooltip": "HuBERT Model for feature extraction:\n\n• Auto: Automatically select the best available model based on your language\n• Content Vec 768: RECOMMENDED - Best for RVC voice conversion, fastest loading\n• HuBERT Japanese: Optimized for Japanese voices and phonetics  \n• HuBERT Korean: Specialized for Korean speech patterns\n• Chinese HuBERT: Fine-tuned for Mandarin Chinese tonal patterns\n• HuBERT Large 1024: EXPERIMENTAL - no compatible public pretrained RVC generator; may produce unintelligible audio\n\nModels will auto-download if not present. Use Content Vec 768 unless a checkpoint explicitly requires another encoder."
+            }
+          ],
+          "rvc_pitch_options": [
+            "RVC_PITCH_OPTIONS",
+            {
+              "tooltip": "Optional advanced pitch extraction settings from RVC Pitch Options node. Overrides basic parameters."
+            }
+          ],
+          "output_sample_rate": [
+            [
+              0,
+              16000,
+              32000,
+              40000,
+              44100,
+              48000
+            ],
+            {
+              "default": 0,
+              "tooltip": "Output sample rate (0=use input rate). 44100/48000 recommended for high quality"
+            }
+          ],
+          "enable_custom_chunking": [
+            "BOOLEAN",
+            {
+              "default": false,
+              "tooltip": "Enable the Voice Changer's outer chunking on top of native RVC segmentation. Leave off unless you specifically need shorter-than-native chunks for extra VRAM safety. Native RVC long-audio segmentation usually starts around 64s on the common half-precision path, and lower on some fp32/low-VRAM paths."
+            }
+          ],
+          "device": [
+            [
+              "auto",
+              "cuda",
+              "xpu",
+              "cpu",
+              "mps"
+            ],
+            {
+              "default": "auto",
+              "tooltip": "Processing device:\n• auto: Automatically select best available (MPS on Apple Silicon, CUDA on NVIDIA, XPU on Intel, CPU fallback)\n• cuda: NVIDIA GPU (requires CUDA-capable GPU)\n• xpu: Intel GPU (requires Intel PyTorch XPU)\n• cpu: CPU-only processing (slower)\n• mps: Apple Metal Performance Shaders (Apple Silicon Macs only)"
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "pitch",
+          "index_ratio",
+          "consonant_protection",
+          "volume_envelope"
+        ],
+        "optional": [
+          "hubert_model",
+          "rvc_pitch_options",
+          "output_sample_rate",
+          "enable_custom_chunking",
+          "device"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "TTS_ENGINE"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "TTS_engine"
+      ],
+      "name": "RVCEngineNode",
+      "display_name": "⚙️ RVC Engine",
+      "description": "\n    RVC Engine - Real-time Voice Conversion\n    \n    ⚠️ Voice conversion only - does NOT generate speech from text.\n    Will not work with TTS Text or TTS SRT nodes. Use with Voice Changer node only.\n    \n    Consolidates RVC model loading and voice conversion parameters into unified interface.\n    Supports pitch shifting, advanced quality controls, and multiple pitch extraction algorithms.\n    \n    Key Features:\n    • Voice conversion with pitch control\n    • Multiple pitch extraction algorithms (RMVPE, Crepe, etc.)\n    • Quality controls (index rate, consonant protection)\n    • Automatic model management and caching\n    • Compatible with unified Voice Changer node\n    ",
+      "python_module": "custom_nodes.TTS-Audio-Suite",
+      "category": "TTS Audio Suite/⚙️ Engines",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "RVCPitchOptionsNode": {
+      "input": {
+        "required": {
+          "pitch_detection": [
+            [
+              "rmvpe",
+              "rmvpe+",
+              "mangio-crepe",
+              "crepe",
+              "pm",
+              "harvest",
+              "dio",
+              "fcpe"
+            ],
+            {
+              "default": "rmvpe",
+              "tooltip": "Pitch extraction algorithm:\n• RMVPE: Best balance of quality & speed (recommended)\n• RMVPE+: Enhanced RMVPE with better accuracy\n• Mangio-Crepe: Optimized Crepe, faster than standard\n• Crepe: Highest quality but slower processing\n• PM: Fast Praat-based extraction, basic quality\n• Harvest: Traditional method, good for speech\n• DIO: Fast algorithm, lower quality\n• FCPE: Very fast extraction for real-time use"
+            }
+          ]
+        },
+        "optional": {
+          "crepe_hop_length": [
+            "INT",
+            {
+              "default": 160,
+              "min": 16,
+              "max": 512,
+              "step": 16,
+              "display": "slider",
+              "tooltip": "Only used by Crepe and Mangio-Crepe methods. Lower values track pitch changes more closely but cost more time and memory."
+            }
+          ],
+          "filter_radius": [
+            "INT",
+            {
+              "default": 3,
+              "min": 0,
+              "max": 7,
+              "step": 1,
+              "display": "slider",
+              "tooltip": "Only meaningful for Harvest smoothing in this backend. 0 means no extra smoothing; higher values smooth more but can flatten detail."
+            }
+          ],
+          "f0_autotune": [
+            "BOOLEAN",
+            {
+              "default": false,
+              "tooltip": "Snap the extracted pitch contour toward the nearest musical note after pitch detection. Can help singing or stylized output, but often sounds artificial on normal speech."
+            }
+          ],
+          "use_cache": [
+            "BOOLEAN",
+            {
+              "default": true,
+              "tooltip": "Reuse cached loaded RVC/HuBERT models where possible for repeated processing. Usually worth leaving on."
+            }
+          ],
+          "batch_size": [
+            "INT",
+            {
+              "default": 1,
+              "min": 1,
+              "max": 32,
+              "step": 1,
+              "tooltip": "Crepe-family pitch batch size hint. Higher can be faster but uses more memory. Ignored by non-Crepe methods."
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "pitch_detection"
+        ],
+        "optional": [
+          "crepe_hop_length",
+          "filter_radius",
+          "f0_autotune",
+          "use_cache",
+          "batch_size"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "RVC_PITCH_OPTIONS"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "rvc_pitch_options"
+      ],
+      "name": "RVCPitchOptionsNode",
+      "display_name": "🔧 RVC Pitch Extraction Options",
+      "description": "\n    RVC Pitch Extraction Options - Advanced pitch control for RVC voice conversion\n    \n    Provides detailed configuration of pitch extraction algorithms and advanced processing options.\n    Connect to RVC Engine node for enhanced voice conversion control.\n    \n    Voice conversion quality parameters (index_rate, protect, rms_mix_rate) are configured in the RVC Engine node.\n    \n    Key Features:\n    • Multiple pitch extraction algorithms (RMVPE, Crepe, PM, Harvest, etc.)\n    • Advanced processing options (filtering, autotune, cache, batching)\n    • Performance optimization (caching, batch processing, resampling)\n    • Method-specific parameters (Crepe hop length, etc.)\n    \n    Pitch Methods Guide:\n    • RMVPE: Best overall balance of quality and speed (recommended)\n    • Crepe/Mangio-Crepe: Highest quality, slower processing\n    • PM: Fastest, good for real-time applications\n    • Harvest: Traditional algorithm, good for speech\n    • DIO/FCPE: Alternative methods for specific use cases\n    ",
+      "python_module": "custom_nodes.TTS-Audio-Suite",
+      "category": "TTS Audio Suite/🎵 Audio Processing",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "SaveAudio": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO",
+            {}
+          ],
+          "filename_prefix": [
+            "STRING",
+            {
+              "default": "audio/ComfyUI",
+              "multiline": false
+            }
+          ]
+        },
+        "hidden": {
+          "prompt": [
+            "PROMPT"
+          ],
+          "extra_pnginfo": [
+            "EXTRA_PNGINFO"
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "filename_prefix"
+        ],
+        "hidden": [
+          "prompt",
+          "extra_pnginfo"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "audio"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "SaveAudio",
+      "display_name": "Save Audio (FLAC) (DEPRECATED)",
+      "description": "",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "audio",
+      "output_node": true,
+      "deprecated": true,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "export flac"
+      ],
+      "essentials_category": "Audio",
+      "has_intermediate_output": false
+    },
+    "SaveAudioAdvanced": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO",
+            {
+              "tooltip": "The audio to save."
+            }
+          ],
+          "filename_prefix": [
+            "STRING",
+            {
+              "tooltip": "The prefix for the file to save. May include formatting tokens such as %date:yyyy-MM-dd%.",
+              "default": "audio/ComfyUI",
+              "multiline": false
+            }
+          ],
+          "format": [
+            "COMFY_DYNAMICCOMBO_V3",
+            {
+              "tooltip": "The file format in which to save the audio.",
+              "options": [
+                {
+                  "key": "flac",
+                  "inputs": {
+                    "required": {}
+                  }
+                },
+                {
+                  "key": "mp3",
+                  "inputs": {
+                    "required": {
+                      "quality": [
+                        "COMBO",
+                        {
+                          "default": "V0",
+                          "multiselect": false,
+                          "options": [
+                            "V0",
+                            "128k",
+                            "320k"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "opus",
+                  "inputs": {
+                    "required": {
+                      "quality": [
+                        "COMBO",
+                        {
+                          "default": "128k",
+                          "multiselect": false,
+                          "options": [
+                            "64k",
+                            "96k",
+                            "128k",
+                            "192k",
+                            "320k"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "hidden": {
+          "prompt": [
+            "PROMPT"
+          ],
+          "extra_pnginfo": [
+            "EXTRA_PNGINFO"
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "filename_prefix",
+          "format"
+        ],
+        "hidden": [
+          "prompt",
+          "extra_pnginfo"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "audio"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "SaveAudioAdvanced",
+      "display_name": "Save Audio (Advanced)",
+      "description": "Saves the input audio to your ComfyUI output directory.",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "audio",
+      "output_node": true,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "save audio",
+        "export audio",
+        "output audio",
+        "write audio",
+        "flac",
+        "mp3",
+        "opus"
+      ],
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "TextEncodeAceStepAudio": {
+      "input": {
+        "required": {
+          "clip": [
+            "CLIP",
+            {}
+          ],
+          "tags": [
+            "STRING",
+            {
+              "multiline": true,
+              "dynamicPrompts": true
+            }
+          ],
+          "lyrics": [
+            "STRING",
+            {
+              "multiline": true,
+              "dynamicPrompts": true
+            }
+          ],
+          "lyrics_strength": [
+            "FLOAT",
+            {
+              "default": 1.0,
+              "min": 0.0,
+              "max": 10.0,
+              "step": 0.01
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "clip",
+          "tags",
+          "lyrics",
+          "lyrics_strength"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "CONDITIONING"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "CONDITIONING"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "TextEncodeAceStepAudio",
+      "display_name": null,
+      "description": "",
+      "python_module": "comfy_extras.nodes_ace",
+      "category": "model/conditioning/ace",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": null,
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "TextEncodeAceStepAudio1.5": {
+      "input": {
+        "required": {
+          "clip": [
+            "CLIP",
+            {}
+          ],
+          "tags": [
+            "STRING",
+            {
+              "multiline": true,
+              "dynamicPrompts": true
+            }
+          ],
+          "lyrics": [
+            "STRING",
+            {
+              "multiline": true,
+              "dynamicPrompts": true
+            }
+          ],
+          "seed": [
+            "INT",
+            {
+              "default": 0,
+              "min": 0,
+              "max": 18446744073709551615,
+              "control_after_generate": true
+            }
+          ],
+          "bpm": [
+            "INT",
+            {
+              "default": 120,
+              "min": 10,
+              "max": 300
+            }
+          ],
+          "duration": [
+            "FLOAT",
+            {
+              "default": 120.0,
+              "min": 0.0,
+              "max": 2000.0,
+              "step": 0.1
+            }
+          ],
+          "timesignature": [
+            "COMBO",
+            {
+              "multiselect": false,
+              "options": [
+                "2",
+                "3",
+                "4",
+                "6"
+              ]
+            }
+          ],
+          "language": [
+            "COMBO",
+            {
+              "default": "en",
+              "multiselect": false,
+              "options": [
+                "ar",
+                "az",
+                "bg",
+                "bn",
+                "ca",
+                "cs",
+                "da",
+                "de",
+                "el",
+                "en",
+                "es",
+                "fa",
+                "fi",
+                "fr",
+                "he",
+                "hi",
+                "hr",
+                "ht",
+                "hu",
+                "id",
+                "is",
+                "it",
+                "ja",
+                "ko",
+                "la",
+                "lt",
+                "ms",
+                "ne",
+                "nl",
+                "no",
+                "pa",
+                "pl",
+                "pt",
+                "ro",
+                "ru",
+                "sa",
+                "sk",
+                "sr",
+                "sv",
+                "sw",
+                "ta",
+                "te",
+                "th",
+                "tl",
+                "tr",
+                "uk",
+                "ur",
+                "vi",
+                "yue",
+                "zh",
+                "unknown"
+              ]
+            }
+          ],
+          "keyscale": [
+            "COMBO",
+            {
+              "multiselect": false,
+              "options": [
+                "C major",
+                "C# major",
+                "Db major",
+                "D major",
+                "D# major",
+                "Eb major",
+                "E major",
+                "F major",
+                "F# major",
+                "Gb major",
+                "G major",
+                "G# major",
+                "Ab major",
+                "A major",
+                "A# major",
+                "Bb major",
+                "B major",
+                "C minor",
+                "C# minor",
+                "Db minor",
+                "D minor",
+                "D# minor",
+                "Eb minor",
+                "E minor",
+                "F minor",
+                "F# minor",
+                "Gb minor",
+                "G minor",
+                "G# minor",
+                "Ab minor",
+                "A minor",
+                "A# minor",
+                "Bb minor",
+                "B minor"
+              ]
+            }
+          ],
+          "generate_audio_codes": [
+            "BOOLEAN",
+            {
+              "tooltip": "Enable the LLM that generates audio codes. This can be slow but will increase the quality of the generated audio. Turn this off if you are giving the model an audio reference.",
+              "advanced": true,
+              "default": true
+            }
+          ],
+          "cfg_scale": [
+            "FLOAT",
+            {
+              "advanced": true,
+              "default": 2.0,
+              "min": 0.0,
+              "max": 100.0,
+              "step": 0.1
+            }
+          ],
+          "temperature": [
+            "FLOAT",
+            {
+              "advanced": true,
+              "default": 0.85,
+              "min": 0.0,
+              "max": 2.0,
+              "step": 0.01
+            }
+          ],
+          "top_p": [
+            "FLOAT",
+            {
+              "advanced": true,
+              "default": 0.9,
+              "min": 0.0,
+              "max": 2000.0,
+              "step": 0.01
+            }
+          ],
+          "top_k": [
+            "INT",
+            {
+              "advanced": true,
+              "default": 0,
+              "min": 0,
+              "max": 100
+            }
+          ],
+          "min_p": [
+            "FLOAT",
+            {
+              "advanced": true,
+              "default": 0.0,
+              "min": 0.0,
+              "max": 1.0,
+              "step": 0.001
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "clip",
+          "tags",
+          "lyrics",
+          "seed",
+          "bpm",
+          "duration",
+          "timesignature",
+          "language",
+          "keyscale",
+          "generate_audio_codes",
+          "cfg_scale",
+          "temperature",
+          "top_p",
+          "top_k",
+          "min_p"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "CONDITIONING"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "CONDITIONING"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "TextEncodeAceStepAudio1.5",
+      "display_name": null,
+      "description": "",
+      "python_module": "comfy_extras.nodes_ace",
+      "category": "model/conditioning/ace",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": null,
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "UnifiedVoiceChangerNode": {
+      "input": {
+        "required": {
+          "TTS_engine": [
+            "TTS_ENGINE",
+            {
+              "tooltip": "TTS/VC engine configuration. Supports ChatterBox TTS Engine, CosyVoice Engine, and RVC Engine for voice conversion."
+            }
+          ],
+          "source_audio": [
+            "*",
+            {
+              "tooltip": "The original voice audio you want to convert to sound like the target voice. Accepts AUDIO input or Character Voices node output."
+            }
+          ],
+          "narrator_target": [
+            "*",
+            {
+              "tooltip": "The reference voice audio whose characteristics will be applied to the source audio. Accepts AUDIO input or Character Voices node output."
+            }
+          ],
+          "refinement_passes": [
+            "INT",
+            {
+              "default": 1,
+              "min": 1,
+              "max": 30,
+              "step": 1,
+              "tooltip": "Number of conversion iterations. Each pass refines the output to sound more like the target. Recommended: Max 5 passes - more can cause distortions. Each iteration is deterministic to reduce degradation."
+            }
+          ],
+          "max_chunk_duration": [
+            "INT",
+            {
+              "default": 30,
+              "min": 0,
+              "max": 300,
+              "step": 5,
+              "tooltip": "Maximum duration (in seconds) for each audio chunk. Prevents OOM on long audio. Set to 0 to disable chunking entirely. Chunks are rejoined with timing-preserving concatenation, so smart splitting is recommended for cleaner joins."
+            }
+          ],
+          "chunk_method": [
+            [
+              "smart",
+              "fixed"
+            ],
+            {
+              "default": "smart",
+              "tooltip": "Chunk split method: 'smart' cuts near silence and is recommended for cleaner boundaries, while 'fixed' cuts at exact intervals and may make joins more audible."
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "TTS_engine",
+          "source_audio",
+          "narrator_target",
+          "refinement_passes",
+          "max_chunk_duration",
+          "chunk_method"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO",
+        "STRING"
+      ],
+      "output_is_list": [
+        false,
+        false
+      ],
+      "output_name": [
+        "converted_audio",
+        "conversion_info"
+      ],
+      "name": "UnifiedVoiceChangerNode",
+      "display_name": "🔄 Voice Changer",
+      "description": "",
+      "python_module": "custom_nodes.TTS-Audio-Suite",
+      "category": "TTS Audio Suite/🎤 Text to Speech",
+      "output_node": false,
+      "has_intermediate_output": false,
+      "search_aliases": []
+    },
+    "VAEDecodeAudio": {
+      "input": {
+        "required": {
+          "samples": [
+            "LATENT",
+            {}
+          ],
+          "vae": [
+            "VAE",
+            {}
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "samples",
+          "vae"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "AUDIO"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "VAEDecodeAudio",
+      "display_name": "VAE Decode Audio",
+      "description": "",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "model/latent",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "latent to audio"
+      ],
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "VAEDecodeAudioTiled": {
+      "input": {
+        "required": {
+          "samples": [
+            "LATENT",
+            {}
+          ],
+          "vae": [
+            "VAE",
+            {}
+          ],
+          "tile_size": [
+            "INT",
+            {
+              "default": 512,
+              "min": 32,
+              "max": 8192,
+              "step": 8
+            }
+          ],
+          "overlap": [
+            "INT",
+            {
+              "default": 64,
+              "min": 0,
+              "max": 1024,
+              "step": 8
+            }
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "samples",
+          "vae",
+          "tile_size",
+          "overlap"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "AUDIO"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "AUDIO"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "VAEDecodeAudioTiled",
+      "display_name": "VAE Decode Audio (Tiled)",
+      "description": "",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "model/latent",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "latent to audio"
+      ],
+      "essentials_category": null,
+      "has_intermediate_output": false
+    },
+    "VAEEncodeAudio": {
+      "input": {
+        "required": {
+          "audio": [
+            "AUDIO",
+            {}
+          ],
+          "vae": [
+            "VAE",
+            {}
+          ]
+        }
+      },
+      "input_order": {
+        "required": [
+          "audio",
+          "vae"
+        ]
+      },
+      "is_input_list": false,
+      "output": [
+        "LATENT"
+      ],
+      "output_is_list": [
+        false
+      ],
+      "output_name": [
+        "LATENT"
+      ],
+      "output_tooltips": [
+        null
+      ],
+      "output_matchtypes": null,
+      "name": "VAEEncodeAudio",
+      "display_name": "VAE Encode Audio",
+      "description": "",
+      "python_module": "comfy_extras.nodes_audio",
+      "category": "model/latent",
+      "output_node": false,
+      "deprecated": false,
+      "experimental": false,
+      "dev_only": false,
+      "api_node": false,
+      "price_badge": null,
+      "search_aliases": [
+        "audio to latent"
+      ],
+      "essentials_category": null,
+      "has_intermediate_output": false
+    }
+  }
+}

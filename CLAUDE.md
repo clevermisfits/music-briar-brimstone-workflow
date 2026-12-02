@@ -1,0 +1,34 @@
+# Project: Briar & Brimstone Music Workflow (ComfyUI + ACE-Step vocals / custom RVC + MorningDAW)
+
+Briar & Brimstone is a Dark Country, Southern Gothic and Appalachian Outlaw music project on the Clever Misfits label. This repo is a copy of the `music-speakeasy-workflow` toolset, adapted for the genre. The two repos share the same ComfyUI install, models, RVC folder and MorningDAW, but each has its own `workspace/` and ComfyUI output subfolder (`music-briar-brimstone/`).
+
+## Repository & Environment
+- Git Repo Root: `C:\Users\larry\Projects\clevermisfits\github\music-briar-brimstone-workflow`
+- Sibling project: `C:\Users\larry\Projects\clevermisfits\github\music-speakeasy-workflow` (the source of this toolset). Fixes to shared scripts may belong in both repos; say so when you make one.
+- OS: Windows 11 (native Windows terminal, NOT WSL2, so MorningDAW and CUDA share the same runtime and filesystem).
+- Scripting Language: Use PowerShell (`.ps1`) for ALL setup, orchestration, file routing, and ComfyUI API scripts. Do NOT write custom Python wrapper scripts—only invoke ComfyUI's own embedded/venv Python when installing custom node `requirements.txt`.
+- GPU Budget: 8GB NVIDIA VRAM. Never install or configure 4B XL checkpoints or combine song generation, stem separation, and RVC into a single monolithic graph.
+
+## Git & Privacy Boundaries
+- NEVER commit or stage audio files (`*.wav`, `*.flac`, `*.mp3`, `*.ogg`), voice/AI model weights (`*.pth`, `*.index`, `*.safetensors`, `*.ckpt`, `*.pt`, `*.bin`, `*.onnx`), personal vocal recordings, DAW project audio caches, or `studio.config.local.json`.
+- Track ONLY code, sanitized templates, ComfyUI JSON workflows, style presets, prompts, lyric text files, and documentation.
+- Never hardcode machine-specific absolute paths inside tracked `.ps1` or `.json` files. Resolve the repo root dynamically via `$PSScriptRoot` and read local paths from gitignored `studio.config.local.json`.
+- Never run `git push` automatically; leave committing/pushing to user approval after the final audit.
+
+## Pipeline Architecture
+1. **ComfyUI Graph A (`Workflows\01_draft_acestep_api.json`):** Fast song drafting with ACE-Step 1.5 (2B tier only) and locked BPM, Key, and Time Signature. Genre style captions and vocal personas come from `Styles\genre_presets.json` (`New-SongDraft.ps1 -Preset/-Persona`).
+2. **ComfyUI Graph B (`Workflows\02_finish_stems_rvc_api.json`):** Runs ONLY on a chosen winning WAV—Mel-Band RoFormer vocal split -> Hybrid Demucs 3-stem instrumental split -> optional RVC v2 vocal swap -> lossless WAV exports.
+3. **MorningDAW + `morningdaw` MCP:** Grid lock, Rhythm-to-MIDI (drums), Melody-to-MIDI (bass/lead), Vocal Strip polish, and MCP-driven mixing/arrangement. The mix prompt defaults to the acoustic option (real bass and drums lead).
+4. **Release:** `New-ReleasePackage.ps1` + `Build-FaircampSite.ps1` for artist `Briar & Brimstone`, label `Clever Misfits`, Faircamp at `clevermisfits.com/briar-brimstone/`.
+
+## Vocals
+- Until the artist's own voice model is trained, the lead vocal is **ACE-Step's own generated voice**: `Export-SongStems.ps1` skips RVC when neither `-VoiceModel` nor `DefaultVoiceModel` is set, and `02_vocals_orig` is the lead.
+- Never describe the ACE-Step voice as the artist singing. Release paperwork must disclose it as an AI-generated vocal; `New-ReleasePackage.ps1` words this from `track_meta.json`.
+- Duet songs hold both singers in one vocal stem; do not RVC-convert them (it would turn both voices into one).
+- Traditional / public-domain lyrics are released with `-LyricsSource Traditional` and credited as arrangements only.
+
+## Operating Rules
+- Never guess ComfyUI node class names, input keys, or widget indices. Always inspect `http://127.0.0.1:8188/object_info` before generating workflow JSONs.
+- Keep all intermediate audio lossless (WAV). Never convert to MP3 during pipeline stages.
+- Run the Verification Gate at the end of each phase (`Scripts/Test-Workflows.ps1`, `Scripts/Test-StudioEnv.ps1`). Do not proceed if any check fails.
+- Pause and ask the user ONLY at explicit Human Checkpoints (e.g., media drive choice if needed, recording vocals, GUI installer steps, listening to drafts and RVC checkpoints).

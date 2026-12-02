@@ -1,0 +1,129 @@
+{
+  "1": {
+    "class_type": "LoadAudio",
+    "_meta": { "title": "Load Song" },
+    "inputs": {
+      "audio": "music-briar-brimstone/input.wav"
+    }
+  },
+  "2": {
+    "class_type": "MelBandRoFormerModelLoader",
+    "_meta": { "title": "Vocal Split Model" },
+    "inputs": {
+      "model_name": "MelBandRoformer_fp32.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "MelBandRoFormerSampler",
+    "_meta": { "title": "Vocal Split" },
+    "inputs": {
+      "model": ["2", 0],
+      "audio": ["1", 0]
+    }
+  },
+  "4": {
+    "class_type": "AudioSeparation",
+    "_meta": { "title": "Instrumental Split" },
+    "inputs": {
+      "audio": ["3", 1],
+      "chunk_fade_shape": "linear",
+      "chunk_length": 10.0,
+      "chunk_overlap": 0.1
+    }
+  },
+  "5": {
+    "class_type": "RVCPitchOptionsNode",
+    "_meta": { "title": "RVC Pitch Options" },
+    "inputs": {
+      "pitch_detection": "rmvpe"
+    }
+  },
+  "6": {
+    "class_type": "RVCEngineNode",
+    "_meta": { "title": "RVC Engine" },
+    "inputs": {
+      "pitch": 0,
+      "index_ratio": 0.72,
+      "consonant_protection": 0.3,
+      "volume_envelope": 0.25,
+      "rvc_pitch_options": ["5", 0],
+      "output_sample_rate": 44100
+    }
+  },
+  "7": {
+    "class_type": "LoadRVCModelNode",
+    "_meta": { "title": "RVC Voice Model" },
+    "inputs": {
+      "model": "Claire.pth",
+      "index_mode": "auto",
+      "auto_download": true
+    }
+  },
+  "8": {
+    "class_type": "UnifiedVoiceChangerNode",
+    "_meta": { "title": "Voice Changer" },
+    "inputs": {
+      "TTS_engine": ["6", 0],
+      "source_audio": ["3", 0],
+      "narrator_target": ["7", 0],
+      "refinement_passes": 1,
+      "max_chunk_duration": 30,
+      "chunk_method": "smart"
+    }
+  },
+  "11": {
+    "class_type": "HighQualityAudioSaver",
+    "_meta": { "title": "Save 01_vocals_rvc" },
+    "inputs": {
+      "audio": ["8", 0],
+      "filename_prefix": "music-briar-brimstone/run/01_vocals_rvc",
+      "format": "WAV",
+      "sample_rate": "Input Native",
+      "bit_depth": "32-bit float"
+    }
+  },
+  "12": {
+    "class_type": "HighQualityAudioSaver",
+    "_meta": { "title": "Save 02_vocals_orig" },
+    "inputs": {
+      "audio": ["3", 0],
+      "filename_prefix": "music-briar-brimstone/run/02_vocals_orig",
+      "format": "WAV",
+      "sample_rate": "Input Native",
+      "bit_depth": "32-bit float"
+    }
+  },
+  "13": {
+    "class_type": "HighQualityAudioSaver",
+    "_meta": { "title": "Save 03_drums" },
+    "inputs": {
+      "audio": ["4", 1],
+      "filename_prefix": "music-briar-brimstone/run/03_drums",
+      "format": "WAV",
+      "sample_rate": "Input Native",
+      "bit_depth": "32-bit float"
+    }
+  },
+  "14": {
+    "class_type": "HighQualityAudioSaver",
+    "_meta": { "title": "Save 04_bass" },
+    "inputs": {
+      "audio": ["4", 0],
+      "filename_prefix": "music-briar-brimstone/run/04_bass",
+      "format": "WAV",
+      "sample_rate": "Input Native",
+      "bit_depth": "32-bit float"
+    }
+  },
+  "15": {
+    "class_type": "HighQualityAudioSaver",
+    "_meta": { "title": "Save 05_other" },
+    "inputs": {
+      "audio": ["4", 2],
+      "filename_prefix": "music-briar-brimstone/run/05_other",
+      "format": "WAV",
+      "sample_rate": "Input Native",
+      "bit_depth": "32-bit float"
+    }
+  }
+}

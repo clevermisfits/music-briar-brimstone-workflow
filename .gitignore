@@ -1,0 +1,55 @@
+# ---- Machine-specific config (paths, drives, ports) ----
+studio.config.local.json
+*.local.json
+
+# ---- Local media workspace (MediaRoot default) ----
+workspace/
+
+# ---- Audio & stems (never tracked; all pipeline audio stays local) ----
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.aif
+*.aiff
+*.m4a
+*.opus
+*.mp4
+
+# ---- Models & voice weights ----
+*.pth
+*.index
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+*.onnx
+*.gguf
+
+# ---- DAW & temp artifacts ----
+*.rpp-bak
+*.peak
+*.reapeaks
+*.asd
+*.log
+*.tmp
+**/Audio Files/
+**/Bounced Files/
+**/Freeze Files/
+
+# ---- Personal recordings / datasets if kept outside workspace/ ----
+Recordings/
+Datasets/
+
+# ---- Python byproducts (from ComfyUI's own venv, never our code) ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/settings.local.json
