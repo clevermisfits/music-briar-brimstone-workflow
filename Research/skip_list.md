@@ -29,3 +29,18 @@ Videos already evaluated (don't re-count; new uploads from these channels still 
 Out-of-lane channels:
 - 1% MUSIC, Iron & Dust, IRON MILE RADIO (biker rock compilations)
 - The Dark Frontier (dark country gym anthem mixes)
+
+## 2026-12-02 (YouTube Music)
+
+Concepts scored `SKIP` (re-check if fresh comment evidence or single-song breakouts appear):
+- Southern Gothic haunted bayou / witch-rage ballad (64): near-miss; re-test with comment pull on `Reckless Bayou Revival`
+- Night-drive outlaw western ("Lonely Highway / Wicked Bones") (58): crowded by established sync giants and AI covers
+- Appalachian blues & moonshine outlaw (49): single `AI` channel (`Appalachian White Lightning`) + disabled comments
+- Dark country trap / outlaw rap & metal covers (44): out of lane for Briar & Brimstone
+
+Out-of-lane / non-target channels & themes:
+- `Renovated Music` (AI dark country metal covers)
+- `Buckshot Belle`, `Cole Mercer` (outlaw rap / country trap / mud rap)
+
+Videos already evaluated on YouTube Music (don't re-count; new uploads from these channels still count):
+- mZB4juzS0eI, EH0VcaPPHsU, EzjuagS3kpw, VCBwbaNajjQ, k7Ehn70URhA, 93TRVAh938E, pW5zEJPedRA, CzHMoiWnd7w, XHRlDfpl2kg, K1uSejipk10, dHcQGjKzeCU, wQOQ8IBkqKo, 8q-hz5GXSVc, 4u8QydRAf2w, oLR13PdCOiU, itSVDaArv7w, koNg-jUmX4o, US6j61kAjp8, blfh27ZqQ6I, _UJWTxO49SA, rgulJZYGb0A
