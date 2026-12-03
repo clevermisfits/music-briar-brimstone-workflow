@@ -229,7 +229,104 @@ function Find-SchemaComboValues {
     @()
 }
 
-Export-ModuleMember -Function Get-StudioRepoRoot, Get-StudioConfigPath, Get-StudioConfig, Get-StudioConfigValue,
+# ------------------------------------------------------------------ lyrics
+# Section tags ACE-Step 1.5's official examples use (base name, before any ' - description').
+$script:LyricSectionTags = @('intro', 'verse', 'pre-chorus', 'chorus', 'final chorus', 'post-chorus', 'bridge',
+    'breakdown', 'hook', 'interlude', 'instrumental', 'instrumental break', 'guitar solo', 'solo', 'outro')
+# Ending tags the official examples close with.
+$script:LyricEndTags = @('final chord', 'final guitar strum', 'song ends abruptly', 'song fades out', 'instrumental fades out')
+
+function Get-SyllableCount {
+    # Rough English syllable count (vowel groups, silent final e). Good enough for line-length checks
+    # and duration estimates, not for scansion.
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Text)
+    $total = 0
+    foreach ($m in [regex]::Matches($Text.ToLowerInvariant(), "[a-z][a-z']*")) {
+        $w = $m.Value.Replace("'", '')
+        $n = [regex]::Matches($w, '[aeiouy]+').Count
+        if ($n -gt 1 -and $w -match '[^aeiouyl]e$') { $n-- }        # silent final e: hole, place
+        elseif ($n -gt 1 -and $w -match '[^aeiouytd]ed$') { $n-- }  # silent -ed: filled, raised (not ended)
+        $total += [math]::Max(1, $n)
+    }
+    $total
+}
+
+function Get-LyricStats {
+    # Parses an ACE-Step lyric sheet: sung lines with syllable counts, and sections (tag, base name,
+    # description, line count).
+    param([Parameter(Mandatory)][string]$Lyrics)
+    $sections = [System.Collections.Generic.List[object]]::new()
+    $lines = [System.Collections.Generic.List[object]]::new()
+    $current = $null
+    $n = 0
+    foreach ($raw in ($Lyrics -split "`r?`n")) {
+        $n++
+        $line = $raw.Trim()
+        if (-not $line) { continue }
+        if ($line -match '^\[(?<tag>[^\]]+)\]$') {
+            $tag = $Matches['tag'].Trim()
+            $parts = $tag -split '\s+-\s+', 2
+            $current = [pscustomobject]@{
+                Tag = $tag; Base = ($parts[0].Trim().ToLowerInvariant() -replace '\s*\d+$', '')
+                Description = if ($parts.Count -gt 1) { $parts[1].Trim() } else { '' }; Lines = 0; LineNumber = $n
+            }
+            $sections.Add($current)
+            continue
+        }
+        if ($current) { $current.Lines++ }
+        $lines.Add([pscustomobject]@{ LineNumber = $n; Text = $line; Syllables = (Get-SyllableCount $line) })
+    }
+    [pscustomobject]@{
+        Lines     = $lines
+        Sections  = $sections
+        Syllables = ($lines | Measure-Object -Property Syllables -Sum).Sum
+    }
+}
+
+function Test-LyricSheet {
+    # Returns warnings against ACE-Step 1.5's lyric guidance: 6-10 syllables per line, known section
+    # tags with short descriptions, an outro of 0-3 lines, and an ending tag last.
+    param([Parameter(Mandatory)][string]$Lyrics, [int]$MaxSyllables = 10)
+    $stats = Get-LyricStats $Lyrics
+    $warnings = [System.Collections.Generic.List[string]]::new()
+    $long = @($stats.Lines | Where-Object Syllables -gt $MaxSyllables)
+    if ($long.Count) {
+        $examples = ($long | Select-Object -First 3 | ForEach-Object { "line $($_.LineNumber) ($($_.Syllables))" }) -join ', '
+        $warnings.Add("$($long.Count) of $($stats.Lines.Count) lines run over $MaxSyllables syllables ($examples). ACE-Step sings 6-10 best; split long lines at their commas.")
+    }
+    foreach ($s in $stats.Sections) {
+        # '<instrument> solo' is fine for any instrument ([Guitar Solo], [Harmonica Solo], [Trumpet Solo]).
+        if ($s.Base -notin $script:LyricSectionTags -and $s.Base -notin $script:LyricEndTags -and $s.Base -notmatch '^[a-z ]+ solo$') {
+            $warnings.Add("line $($s.LineNumber): [$($s.Tag)] is not a tag ACE-Step's examples use (e.g. [Verse], [Chorus], [Bridge], [Guitar Solo], [Instrumental Break - ...], [Outro - ...]).")
+        }
+        if (($s.Description -split '\s+').Count -gt 4) {
+            $warnings.Add("line $($s.LineNumber): [$($s.Tag)] has a long description; keep it to 1-4 words or it may be sung.")
+        }
+        if ($s.Base -eq 'outro' -and $s.Lines -gt 3) { $warnings.Add("line $($s.LineNumber): the outro has $($s.Lines) lines; official examples keep 0-3.") }
+    }
+    $last = $stats.Sections | Select-Object -Last 1
+    if (-not $last -or $last.Base -notin $script:LyricEndTags) {
+        $warnings.Add("No ending tag after the outro; end with one of: $(($script:LyricEndTags | ForEach-Object { "[$((Get-Culture).TextInfo.ToTitleCase($_))]" }) -join ', ').")
+    }
+    $warnings
+}
+
+function Get-LyricDurationEstimate {
+    # Seconds for a draft: sung syllables / rate (calibrated against the vocal-end time, so it already
+    # covers the intro), plus 4 bars per instrumental section after the intro, plus 2 bars of tail.
+    param([Parameter(Mandatory)][string]$Lyrics, [Parameter(Mandatory)][double]$SyllablesPerSec,
+          [Parameter(Mandatory)][int]$Bpm, [int]$BeatsPerBar = 4)
+    $stats = Get-LyricStats $Lyrics
+    $barSec = 60.0 / $Bpm * $BeatsPerBar
+    $breaks = @($stats.Sections | Where-Object { $_.Lines -eq 0 -and $_.Base -ne 'intro' -and $_.Base -notin $script:LyricEndTags }).Count
+    $sec = $stats.Syllables / $SyllablesPerSec + ($breaks * 4 + 2) * $barSec
+    [pscustomobject]@{
+        Seconds = [math]::Round([math]::Min(600, [math]::Max(20, $sec)), 1)
+        Syllables = $stats.Syllables; InstrumentalBreaks = $breaks; BarSec = [math]::Round($barSec, 3)
+    }
+}
+
+Export-ModuleMember -Function Get-SyllableCount, Get-LyricStats, Test-LyricSheet, Get-LyricDurationEstimate, Get-StudioRepoRoot, Get-StudioConfigPath, Get-StudioConfig, Get-StudioConfigValue,
     Resolve-StudioPath, Set-StudioConfigValue, Get-ComfyModelsDir, Test-ComfyApi, Invoke-NativeCommand,
     Assert-ComfyServer, Import-ComfyWorkflow, Find-ComfyNode, Invoke-ComfyFree, Submit-ComfyPrompt, Wait-ComfyPrompt,
     Get-ComfyOutputFiles, Send-ComfyUpload, Get-AudioStreamInfo, ConvertTo-StudioSlug, Find-SchemaComboValues

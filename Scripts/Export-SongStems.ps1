@@ -249,3 +249,4 @@ $meta = [ordered]@{
 Write-Host ''
 foreach ($w in $warnings) { Write-Host "WARNING: $w" -ForegroundColor Yellow }
 Write-Host "Stems: $destDir" -ForegroundColor Green
+Write-Host "Next: pwsh -File Scripts/Set-SongEnd.ps1 -ExportDir '$destDir' (ends the song shortly after the last lyric)."

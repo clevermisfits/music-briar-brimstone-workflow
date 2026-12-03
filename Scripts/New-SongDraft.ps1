@@ -10,19 +10,27 @@
     draft_meta.json describing every take.
 
     Sampler settings come from the workflow file (taken from ComfyUI's official ACE-Step 1.5
-    template). By default the style gets clean-vocal cues appended so Graph B separates well.
+    template). The caption is built as prose in the order ACE-Step's official examples use: the
+    preset's style sentence, the persona sentence, the preset's production sentence, then -Style.
+
+    ComfyUI makes ACE-Step fill the whole duration, so a duration longer than the lyric needs ends in
+    a long instrumental vamp. Unless -Duration is given, the duration is estimated from the lyric's
+    syllable count and the preset's syllables_per_sec (see Set-SongEnd.ps1 for the measured rate).
+    The lyric is also checked against ACE-Step's guidance (6-10 syllables a line, known section tags,
+    an ending tag) and any problems are printed as warnings.
 
 .PARAMETER Title
     Song title; also names the output folder.
 
 .PARAMETER Preset
-    A genre preset from Styles\genre_presets.json (dark-country, southern-gothic, appalachian-outlaw,
-    murder-ballad, brimstone-gospel). It supplies the style caption, a vocal persona and default BPM, key,
-    time signature and duration; any of those given explicitly wins. Run with -ListPresets to see them.
+    A genre preset from Styles\genre_presets.json (dark-country, outlaw-blues-rock, southern-gothic,
+    appalachian-outlaw, murder-ballad, brimstone-gospel). It supplies the style caption, a vocal persona,
+    default BPM, key and time signature, and the singing rate used to size the duration; any of those
+    given explicitly wins. Run with -ListPresets to see them.
 
 .PARAMETER Persona
-    Vocal persona from Styles\genre_presets.json: male-baritone, female-alto or duet. Overrides the
-    preset's persona; also usable without a preset.
+    Vocal persona from Styles\genre_presets.json: male-baritone, male-growl, female-alto or duet.
+    Overrides the preset's persona; also usable without a preset.
 
 .PARAMETER ListPresets
     Print the presets and personas, then exit.
@@ -38,12 +46,16 @@
     2, 3, 4 and 6.
 
 .PARAMETER Duration
-    Length in seconds (default: the preset's, else 120; max 1000).
+    Length in seconds (max 1000). Default: estimated from the lyric (see -SyllablesPerSec).
+
+.PARAMETER SyllablesPerSec
+    Singing rate for the duration estimate. Default: the preset's syllables_per_sec, else 3.3.
 
 .PARAMETER Style
     Style caption (genre, instruments, mood, vocal description). With -Preset or -Persona it is appended
-    to their text, so use it for song-specific touches (e.g. 'harmonica solo, thunder in the intro').
-    Required when neither -Preset nor -Persona is given.
+    to their text, so use it for song-specific touches; a short sentence reads best ('A harmonica
+    answers the vocal and thunder rolls in the intro.'). Required when neither -Preset nor -Persona is
+    given. Keep key and BPM words out of it; they belong in -Key and -Bpm.
 
 .PARAMETER LyricsPath
     Text file with structured lyrics ([Intro], [Verse], [Chorus], ...). A bare file name is also
@@ -53,13 +65,18 @@
     Lyrics language code (default 'en').
 
 .PARAMETER Variations
-    Number of takes, each with its own seed (default 3).
+    Number of takes, each with its own seed (default 5; ACE-Step quality varies a lot by seed, and
+    the official guidance is to screen 2-8 takes by ear).
 
 .PARAMETER Seed
     Seed for the first take; later takes use Seed+1, Seed+2, ... Omit for random seeds.
 
-.PARAMETER AllowWetVocals
-    Do not append the dry, upfront vocal cues to the style.
+.PARAMETER DryVocalCue
+    Append a close-miked, clean-production sentence to the caption to help stem separation. Off by
+    default: it works against the genre's roomy sound.
+
+.PARAMETER PlanOnly
+    Print the caption, the duration estimate and the lyric warnings, then exit without drafting.
 
 .PARAMETER ComfyUrl
     ComfyUI URL. Default: ComfyUiUrl from studio.config.local.json.
@@ -69,6 +86,9 @@
 
 .EXAMPLE
     pwsh -File Scripts/New-SongDraft.ps1 -Title 'Where the Briar Grows' -Preset southern-gothic -Persona duet -Bpm 72 -LyricsPath where_the_briar_grows.txt
+
+.EXAMPLE
+    pwsh -File Scripts/New-SongDraft.ps1 -Title 'Every Saint Has a Shovel' -Preset outlaw-blues-rock -LyricsPath every_saint_has_a_shovel.txt -PlanOnly
 
 .EXAMPLE
     pwsh -File Scripts/New-SongDraft.ps1 -ListPresets
@@ -83,12 +103,14 @@ param(
     [string]$Key,
     [string]$TimeSignature,
     [ValidateRange(1, 1000)][double]$Duration,
+    [ValidateRange(1, 8)][double]$SyllablesPerSec,
     [string]$Style,
     [Parameter(Mandatory, ParameterSetName = 'Draft')][string]$LyricsPath,
     [string]$Language = 'en',
-    [ValidateRange(1, 16)][int]$Variations = 3,
+    [ValidateRange(1, 16)][int]$Variations = 5,
     [ValidateRange(0, [long]::MaxValue)][long]$Seed = -1,
-    [switch]$AllowWetVocals,
+    [switch]$DryVocalCue,
+    [switch]$PlanOnly,
     [string]$ComfyUrl,
     [int]$TimeoutSec = 1800
 )
@@ -96,7 +118,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'StudioCommon.psm1') -Force
 
-$VocalCues = 'dry upfront studio lead vocals, minimal reverb, clean separation'
+$VocalCues = 'The lead vocal is intimate and close-miked, and the production is clean and direct.'
+$DefaultSyllablesPerSec = 3.3
 $repo = Get-StudioRepoRoot
 
 # ------------------------------------------------------------------ genre presets and personas
@@ -106,7 +129,7 @@ if ($ListPresets) {
     Write-Host 'Presets (Styles/genre_presets.json):' -ForegroundColor Cyan
     foreach ($name in $catalog.presets.Keys) {
         $p = $catalog.presets[$name]
-        Write-Host ("  {0,-20} {1} BPM ({2}-{3}), {4}, {5}, {6} s, persona {7}" -f $name, $p.bpm, $p.bpm_range[0], $p.bpm_range[1], $p.key, $p.time_signature, $p.duration, $p.persona)
+        Write-Host ("  {0,-20} {1} BPM ({2}-{3}), {4}, {5}, {6} syll/s, persona {7}" -f $name, $p.bpm, $p.bpm_range[0], $p.bpm_range[1], $p.key, $p.time_signature, $p.syllables_per_sec, $p.persona)
         Write-Host "  $(' ' * 20) $($p.description)"
     }
     Write-Host 'Personas:' -ForegroundColor Cyan
@@ -121,7 +144,7 @@ if ($Preset) {
     if (-not $PSBoundParameters.ContainsKey('Bpm')) { $Bpm = $presetDef.bpm }
     if (-not $Key) { $Key = $presetDef.key }
     if (-not $TimeSignature) { $TimeSignature = $presetDef.time_signature }
-    if (-not $PSBoundParameters.ContainsKey('Duration')) { $Duration = $presetDef.duration }
+    if (-not $SyllablesPerSec -and $presetDef.syllables_per_sec) { $SyllablesPerSec = $presetDef.syllables_per_sec }
     if (-not $Persona) { $Persona = $presetDef.persona }
     $lo, $hi = $presetDef.bpm_range
     if ($Bpm -lt $lo -or $Bpm -gt $hi) { Write-Host "Note: $Bpm BPM is outside $Preset's usual $lo-$hi BPM." -ForegroundColor Yellow }
@@ -132,12 +155,15 @@ if ($Persona) {
     if (-not $personaDef) { throw "Persona '$Persona' not found. Options: $($catalog.personas.Keys -join ', ')" }
 }
 if (-not $TimeSignature) { $TimeSignature = '4/4' }
-if (-not $Duration) { $Duration = 120 }
+if (-not $SyllablesPerSec) { $SyllablesPerSec = $DefaultSyllablesPerSec }
 if (-not $Bpm) { throw 'Give -Bpm, or a -Preset that sets one.' }
 if (-not $Key) { throw 'Give -Key, or a -Preset that sets one.' }
-$styleParts = @($presetDef.style, $personaDef.style, $Style) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { $_.Trim().TrimEnd(',') }
+# Caption as prose, in the official examples' order: genre and instruments, singer, production, extras.
+$styleParts = @($presetDef.style, $personaDef.style, $presetDef.production, $Style) |
+    Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+    ForEach-Object { $s = $_.Trim().TrimEnd(','); if ($s -notmatch '[.!?]$') { $s += '.' }; $s }
 if (-not $styleParts) { throw 'Give -Style, -Preset or -Persona so ACE-Step has a style caption.' }
-$Style = $styleParts -join ', '
+$Style = $styleParts -join ' '
 
 $config = Get-StudioConfig
 if (-not $ComfyUrl) { $ComfyUrl = $config.ComfyUiUrl }
@@ -176,8 +202,37 @@ if (-not (Test-Path -LiteralPath $lyricsFile -PathType Leaf)) {
 $lyrics = (Get-Content -LiteralPath $lyricsFile -Raw -Encoding utf8).Trim()
 if (-not $lyrics) { throw "Lyrics file is empty: $lyricsFile" }
 
-$tags = $Style.Trim().TrimEnd(',')
-if (-not $AllowWetVocals -and $tags -notmatch [regex]::Escape($VocalCues)) { $tags = "$tags, $VocalCues" }
+$tags = $Style.Trim()
+if ($DryVocalCue -and $tags -notmatch [regex]::Escape($VocalCues)) { $tags = "$tags $VocalCues" }
+
+# ------------------------------------------------------------------ caption and lyric checks
+$captionWarnings = [System.Collections.Generic.List[string]]::new()
+if ($tags.Length -gt 512) { $captionWarnings.Add("The caption is $($tags.Length) characters; ACE-Step's limit is 512.") }
+if ($tags -match '(?i)\b(\d+\s*bpm|bpm|major key|minor key|in [A-G][#b]? (major|minor))\b') {
+    $captionWarnings.Add("The caption names a key or tempo ('$($Matches[0])'); put those in -Key/-Bpm only.")
+}
+if ($tags -match "(?i)\b(no|without|don't|never)\s+\w+") {
+    $captionWarnings.Add("The caption has a negation ('$($Matches[0])'); describe the arrangement you want instead (e.g. 'a sparse voice-and-guitar arrangement').")
+}
+$lyricWarnings = @(Test-LyricSheet $lyrics)
+
+$durationSource = 'explicit'
+$estimate = Get-LyricDurationEstimate -Lyrics $lyrics -SyllablesPerSec $SyllablesPerSec -Bpm $Bpm -BeatsPerBar ([int]$timesig)
+if (-not $PSBoundParameters.ContainsKey('Duration')) { $Duration = $estimate.Seconds; $durationSource = 'lyric estimate' }
+elseif ($Duration -lt $estimate.Seconds - 15) {
+    $lyricWarnings += "-Duration $Duration s is well under the lyric's estimate of $($estimate.Seconds) s; lines may be rushed or dropped."
+}
+elseif ($Duration -gt $estimate.Seconds + 30) {
+    $lyricWarnings += "-Duration $Duration s is well over the lyric's estimate of $($estimate.Seconds) s; expect a long instrumental tail (trim it with Set-SongEnd.ps1)."
+}
+Write-Host ("Lyric: {0} sung syllables, {1} instrumental break(s); at {2} syll/s that is about {3} s." -f $estimate.Syllables, $estimate.InstrumentalBreaks, $SyllablesPerSec, $estimate.Seconds)
+foreach ($w in $captionWarnings) { Write-Host "Caption warning: $w" -ForegroundColor Yellow }
+foreach ($w in $lyricWarnings) { Write-Host "Lyric warning: $w" -ForegroundColor Yellow }
+if ($PlanOnly) {
+    Write-Host "Plan: '$Title', $Bpm BPM, $keyscale, $timesig beats/bar, $Duration s ($durationSource), $Variations take(s)"
+    Write-Host "Caption ($($tags.Length) chars): $tags"
+    return
+}
 
 $ckptNode = Find-ComfyNode $template 'Checkpoint'
 $ckpt = $template[$ckptNode]['inputs']['ckpt_name']
@@ -211,7 +266,7 @@ $latentNode = Find-ComfyNode $template 'Empty Latent'
 $samplerNode = Find-ComfyNode $template 'Sampler'
 $saveNode = Find-ComfyNode $template 'Save Draft'
 
-Write-Host "Drafting '$Title': $Bpm BPM, $keyscale, $timesig beats/bar, $Duration s, $Variations take(s)"
+Write-Host "Drafting '$Title': $Bpm BPM, $keyscale, $timesig beats/bar, $Duration s ($durationSource), $Variations take(s)"
 Write-Host "Style: $tags"
 Invoke-ComfyFree $ComfyUrl
 $jobs = for ($i = 0; $i -lt $Variations; $i++) {
@@ -252,12 +307,18 @@ $meta = [ordered]@{
     time_signature     = $TimeSignature.Trim()
     beats_per_bar      = "$timesig"
     duration_sec       = $Duration
+    duration_source    = $durationSource
+    lyric_syllables    = $estimate.Syllables
+    syllables_per_sec  = $SyllablesPerSec
+    duration_estimate_sec = $estimate.Seconds
     language           = "$language"
     preset             = if ($Preset) { $Preset } else { $null }
     persona            = if ($Persona) { $Persona } else { $null }
     style_input        = $Style
     style              = $tags
-    wet_vocals_allowed = [bool]$AllowWetVocals
+    dry_vocal_cue      = [bool]$DryVocalCue
+    caption_warnings   = @($captionWarnings)
+    lyric_warnings     = @($lyricWarnings)
     lyrics_path        = $lyricsRef
     lyrics             = $lyrics
     takes              = @($takes)

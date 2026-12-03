@@ -17,17 +17,18 @@ The graphs are kept separate so each fits in 8 GB of VRAM.
 
 ## Genre presets
 
-`pwsh -File Scripts/New-SongDraft.ps1 -ListPresets` prints them. Each sets the style caption, a vocal persona and default tempo, key, time signature and length; anything you pass explicitly wins, and `-Style` adds song-specific detail.
+`pwsh -File Scripts/New-SongDraft.ps1 -ListPresets` prints them. Each sets a prose style caption, a vocal persona, default tempo, key and time signature, and the singing rate used to size the draft's length from the lyric; anything you pass explicitly wins, and `-Style` adds song-specific detail. `-PlanOnly` prints the caption, length estimate and lyric warnings without drafting.
 
 | Preset | Sound | Defaults | Persona |
 |---|---|---|---|
-| `dark-country` | Minor-key outlaw slow burn: tremolo baritone guitar, resonator, upright bass, brushes, pedal steel | 76 BPM, E minor, 4/4, 3:00 | male-baritone |
-| `southern-gothic` | Americana noir: pump organ, bowed bass, slide resonator, stomps | 68 BPM, D minor, 6/8, 3:00 | female-alto |
-| `appalachian-outlaw` | Driving old-time string band: clawhammer banjo, fiddle, stomp and clap | 128 BPM, A minor, 4/4, 2:30 | male-baritone |
-| `murder-ballad` | Traditional modal folk waltz, sparse guitar and fiddle drone, no drums | 88 BPM, D minor, 3/4, 3:00 | female-alto |
-| `brimstone-gospel` | Dark revival gospel: stomps, claps, pump organ, call-and-response | 96 BPM, C minor, 4/4, 3:00 | duet |
+| `dark-country` | Slow-burn outlaw country ballad with a Southern rock edge: tremolo guitar, resonator slide, pedal steel | 76 BPM, E minor, 4/4 | male-baritone |
+| `outlaw-blues-rock` | Gritty Southern blues rock with an outlaw edge: overdriven slide, bluesy lead solos, heavy stomping drums | 72 BPM, E minor, 4/4 | male-growl |
+| `southern-gothic` | Americana noir: pump organ, bowed bass, slide resonator, stomps | 68 BPM, D minor, 6/8 | female-alto |
+| `appalachian-outlaw` | Driving old-time string band: clawhammer banjo, fiddle, stomp and clap | 128 BPM, A minor, 4/4 | male-baritone |
+| `murder-ballad` | Traditional modal folk waltz, voice and fingerpicked guitar with a fiddle drone | 88 BPM, D minor, 3/4 | female-alto |
+| `brimstone-gospel` | Dark revival gospel: stomps, claps, pump organ, call-and-response | 96 BPM, C minor, 4/4 | duet |
 
-Personas: `male-baritone` (gravelly, weathered), `female-alto` (haunting, smoky), `duet` (trading verses, high-lonesome harmony).
+Personas: `male-baritone` (gravelly, weathered), `male-growl` (very deep, raspy gravel growl), `female-alto` (haunting, smoky), `duet` (trading verses, high-lonesome harmony). Why the captions are written this way: `reports/ACE Step music quality practices.md`.
 
 ## Repository layout
 

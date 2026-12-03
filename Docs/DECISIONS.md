@@ -4,6 +4,12 @@ Choices that shape how the pipeline is built, with the evidence behind them. New
 
 Entries dated 2026-11-27 were made in `music-speakeasy-workflow`, which this toolset was copied from on 2026-12-01; they still apply here.
 
+## 2026-12-03 — Prose captions, lyric-sized durations, no automatic dry-vocal cue
+
+**Decision.** Preset captions in `Styles/genre_presets.json` are prose in the official examples' order (genre and instruments, persona, production), anchored on attested genres (outlaw country, Southern rock, blues rock, Americana). The `outlaw-blues-rock` preset and `male-growl` persona are added from the caption that worked on "Every Saint Has a Shovel". `New-SongDraft.ps1` no longer appends "dry upfront studio lead vocals, minimal reverb, clean separation" (it is opt-in as `-DryVocalCue`, reworded). It estimates `duration` from the lyric's syllables and the preset's `syllables_per_sec` instead of a fixed 150-180 s, lints lyrics (6-10 syllables a line, known section tags, an ending tag), and drafts 5 takes by default. `Set-SongEnd.ps1` records the measured singing rate.
+
+**Why.** ComfyUI passes the caption to ACE-Step verbatim (no LM rewrite) and forces it to fill the whole duration. The comma-tag `dark-country` caption ("dark country", upright bass + brushes, "cinematic") drew jazz-noir and film-score takes; a 180 s draft vamped for 45 s after the last lyric; our lyric lines ran about 15 syllables against an official 6-10. The official guidance treats generation as a lottery to screen 2-8 takes from. Evidence and sources: `reports/ACE Step music quality practices.md`. The new genre wording is inference and still needs listening tests.
+
 ## 2026-12-01 — Briar & Brimstone is a copy of the speakeasy toolset, not a shared library
 
 **Decision.** The scripts, workflows, prompts and docs were copied from `music-speakeasy-workflow` (its working tree, including the then-uncommitted release stage) into this repo and adapted. Both projects use the same ComfyUI install, models, `RvcModelsDir` and MorningDAW. Each has its own `workspace/` (MediaRoot) and its own ComfyUI output/upload subfolder (`music-briar-brimstone/`), so drafts and stems never mix.

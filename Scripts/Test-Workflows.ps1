@@ -139,7 +139,9 @@ try {
         if ($beats -notcontains $beat) { $failures.Add("${where}: time signature '$($p['time_signature'])' ($beat beats per bar) is not supported") }
         $lo, $hi = $p['bpm_range']
         if (-not ($p['bpm'] -ge 10 -and $p['bpm'] -le 300 -and $lo -le $p['bpm'] -and $p['bpm'] -le $hi)) { $failures.Add("${where}: bpm $($p['bpm']) outside 10-300 or its bpm_range $lo-$hi") }
-        if (-not ($p['duration'] -ge 1 -and $p['duration'] -le 1000)) { $failures.Add("${where}: duration $($p['duration']) outside 1-1000 s") }
+        if (-not ($p['syllables_per_sec'] -ge 1 -and $p['syllables_per_sec'] -le 8)) { $failures.Add("${where}: syllables_per_sec $($p['syllables_per_sec']) outside 1-8") }
+        $caption = (@($p['style'], $catalog['personas']["$($p['persona'])"]['style'], $p['production']) | Where-Object { $_ }) -join ' '
+        if ($caption.Length -gt 512) { $failures.Add("${where}: caption with its persona is $($caption.Length) characters (ACE-Step's limit is 512)") }
     }
     Write-Host "   $($catalog['presets'].Count) presets, $($catalog['personas'].Count) personas checked"
 }
