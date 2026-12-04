@@ -20,7 +20,7 @@ Record **short takes** (30 seconds to 2 minutes each). Cut out coughs, talking, 
 
 Save every take as a WAV in one folder, for example `workspace\RawVocals\Takes\`, with names like `03_song2_neon_bloom_take1.wav`.
 
-> **Briar & Brimstone status.** This project starts on ACE-Step's own vocals (no RVC swap). This guide is for later, when you train your own voice for the project. Once it is deployed with `Deploy-VoiceModel.ps1`, set `DefaultVoiceModel` in `studio.config.local.json` and every export uses it.
+> **Briar & Brimstone status.** This project starts on YuE2's own vocals (no RVC swap). This guide is for later, when you train your own voice for the project. Once it is deployed with `Deploy-VoiceModel.ps1`, set `DefaultVoiceModel` in `studio.config.local.json` and every export uses it.
 >
 > **For this genre, add to the material below:** extra takes in your **lowest chest register** (the dark-country and outlaw presets sit low), some **gritty but unstrained** lines (rasp from tone, not from shouting), a few lines in a **plain Appalachian / Southern delivery** if that is how you will sing these songs, and a slow **3/4 ballad** take with long held notes. Duets need care: the vocal stem holds both singers, and RVC would turn **both** into your voice. For `duet` persona songs, keep the ACE-Step vocal (`-SkipRvc`) or re-draft the song with a solo persona before converting.
 
@@ -31,7 +31,7 @@ Save every take as a WAV in one folder, for example `workspace\RawVocals\Takes\`
 - **Use three loudness levels** across the takes: **soft** (intimate, close to a whisper but still sung), **medium** (normal), **strong** (full voice, not screaming). The section headings below say which to use.
 - **Clear consonants, natural breaths.** Don't hide breaths, but don't exaggerate them either.
 - **No harmonies, no impressions.** Only your own lead voice. Don't imitate another singer.
-- **Melodies:** sing the songs below to any melody you like. Making up your own is fine, or sing them over your own ACE-Step drafts in your headphones (bleed-free). Do not use famous songs' melodies; you will be singing these a lot.
+- **Melodies:** sing the songs below to any melody you like. Making up your own is fine, or sing them over your own YuE2 drafts in your headphones (bleed-free). Do not use famous songs' melodies; you will be singing these a lot.
 - **Spread it over sessions** if you can (two or three days). Warm up first, drink water, stop when your voice gets tired. A tired voice in the dataset gives a tired model.
 
 ## 3. What to record
@@ -248,4 +248,4 @@ Record this once, in your normal medium voice. It becomes `RawVocals\test_clip.w
 
 ## 5. Matching your drafts
 
-RVC changes the **timbre**, not the melody. If the ACE-Step draft's singer is far higher or lower than your voice (for example a female lead and you sing an octave lower), convert with `Export-SongStems.ps1 -PitchShift -12` (or `+12`) so the converted vocal sits in a range your model actually learned. Putting your highest and lowest comfortable notes in the training set, as above, gives the most room.
+RVC changes the **timbre**, not the melody. If the draft's singer is far higher or lower than your voice (for example a female lead and you sing an octave lower), convert with `Export-SongStems.ps1 -PitchShift -12` (or `+12`) so the converted vocal sits in a range your model actually learned. Putting your highest and lowest comfortable notes in the training set, as above, gives the most room.

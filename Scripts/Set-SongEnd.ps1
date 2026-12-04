@@ -18,6 +18,10 @@
 
     All output stays 32-bit float WAV.
 
+    YuE2 takes (New-SongDraft.ps1 drafts) are left alone unless -EndSec is
+    given: YuE2 stops where the score ends, so the outro after the last line is written, not a vamp.
+    Trimming is for ACE-Step takes (New-SongDraftAceStep.ps1), which fill their whole -Duration.
+
 .PARAMETER ExportDir
     Export folder containing track_meta.json. Default: the newest such folder in ComfyExportsDir.
 
@@ -76,6 +80,20 @@ function Get-SourcePath([string]$File) {
     return (Join-Path $ExportDir $File)
 }
 
+# The draft's own metadata: its lyric and preset (for the singing-rate calibration) and its kind.
+$draftMeta = $null
+$draftMetaPath = if ($meta.source_wav) { Join-Path (Split-Path -Parent $meta.source_wav) 'draft_meta.json' }
+if ($draftMetaPath -and (Test-Path -LiteralPath $draftMetaPath)) {
+    $draftMeta = Get-Content -LiteralPath $draftMetaPath -Raw | ConvertFrom-Json -AsHashtable -Depth 20
+}
+# A YuE2 take (Graph A draft) ends where its score ends, outro included, so there
+# is no vamp to cut, and its singing rate says nothing about an ACE-Step preset.
+$isYue2 = $draftMeta -and ($draftMeta.kind -eq 'cover' -or "$($draftMeta.generator.model)" -match 'YuE2')
+if ($isYue2 -and -not $PSBoundParameters.ContainsKey('EndSec')) {
+    Write-Host 'This export is a YuE2 take: YuE2 ends where the score ends, so there is no tail to trim. Pass -EndSec to cut it anyway.' -ForegroundColor Yellow
+    return
+}
+
 # ------------------------------------------------------------------ bar length
 if (-not $meta.bpm) { throw 'track_meta.json has no bpm; cannot work out bar lengths.' }
 $beatsPerBar = 4
@@ -111,12 +129,10 @@ if ($null -ne $vocalEnd) {
 }
 
 # ------------------------------------------------------------------ singing-rate calibration
-# New-SongDraft.ps1 sizes durations as syllables / syllables_per_sec; measure the real rate here so
+# New-SongDraftAceStep.ps1 sizes durations as syllables / syllables_per_sec; measure the real rate here so
 # the preset's value can be tuned. The draft's lyric and preset come from its draft_meta.json.
 $calibration = $null
-$draftMetaPath = if ($meta.source_wav) { Join-Path (Split-Path -Parent $meta.source_wav) 'draft_meta.json' }
-if ($null -ne $vocalEnd -and $vocalEnd -lt $duration -and $draftMetaPath -and (Test-Path -LiteralPath $draftMetaPath)) {
-    $draftMeta = Get-Content -LiteralPath $draftMetaPath -Raw | ConvertFrom-Json -AsHashtable -Depth 20
+if ($null -ne $vocalEnd -and $vocalEnd -lt $duration -and $draftMeta -and -not $isYue2) {
     if ($draftMeta.lyrics) {
         $syll = (Get-LyricStats $draftMeta.lyrics).Syllables
         $rate = [math]::Round($syll / $vocalEnd, 2)
@@ -126,7 +142,7 @@ if ($null -ne $vocalEnd -and $vocalEnd -lt $duration -and $draftMetaPath -and (T
             drafted_duration_sec = $draftMeta.duration_sec
         }
         $planned = if ($draftMeta.syllables_per_sec) { " (the draft assumed $($draftMeta.syllables_per_sec))" } else { '' }
-        Write-Host ("Singing rate: {0} syllables by {1:N1} s = {2} syll/s{3}. Tune syllables_per_sec for preset '{4}' in Styles/genre_presets.json if this holds across songs." -f $syll, $vocalEnd, $rate, $planned, $draftMeta.preset)
+        Write-Host ("Singing rate: {0} syllables by {1:N1} s = {2} syll/s{3}. Tune syllables_per_sec for preset '{4}' in Styles/acestep_presets.json if this holds across songs." -f $syll, $vocalEnd, $rate, $planned, $draftMeta.preset)
     }
 }
 if ($EndSec -ge $duration - 0.5) {

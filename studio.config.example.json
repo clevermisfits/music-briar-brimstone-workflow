@@ -27,5 +27,7 @@
   "FaircampSiteUrl": "https://clevermisfits.com/briar-brimstone/",
   "FaircampDeployDir": "",
   "DefaultVoiceModel": "",
-  "IsrcLedgerPath": ""
+  "IsrcLedgerPath": "",
+  "AbcM2psExe": "",
+  "Abc2MidiExe": ""
 }

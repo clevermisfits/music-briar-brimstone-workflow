@@ -233,10 +233,14 @@ function Find-SchemaComboValues {
 }
 
 # ------------------------------------------------------------------ lyrics
-# Section tags ACE-Step 1.5's official examples use (base name, before any ' - description').
-$script:LyricSectionTags = @('intro', 'verse', 'pre-chorus', 'chorus', 'final chorus', 'post-chorus', 'bridge',
+# YuE2 (Graph A and C) reads lyrics as [Section] blocks separated by blank lines; its model card and
+# docs use [Verse] and [Chorus] and publish no full tag list or line-length rule. These are the common
+# song-section tags; any other tag only draws a note.
+$script:LyricSectionTags = @('intro', 'verse', 'pre-chorus', 'chorus', 'post-chorus', 'bridge', 'hook', 'interlude', 'outro')
+# ACE-Step 1.5 (the fallback drafter, New-SongDraftAceStep.ps1): section tags its official examples
+# use (base name, before any ' - description') and the ending tags they close with.
+$script:AceStepSectionTags = @('intro', 'verse', 'pre-chorus', 'chorus', 'final chorus', 'post-chorus', 'bridge',
     'breakdown', 'hook', 'interlude', 'instrumental', 'instrumental break', 'guitar solo', 'solo', 'outro')
-# Ending tags the official examples close with.
 $script:LyricEndTags = @('final chord', 'final guitar strum', 'song ends abruptly', 'song fades out', 'instrumental fades out')
 
 function Get-SyllableCount {
@@ -255,7 +259,7 @@ function Get-SyllableCount {
 }
 
 function Get-LyricStats {
-    # Parses an ACE-Step lyric sheet: sung lines with syllable counts, and sections (tag, base name,
+    # Parses a lyric sheet: sung lines with syllable counts, and sections (tag, base name,
     # description, line count).
     param([Parameter(Mandatory)][string]$Lyrics)
     $sections = [System.Collections.Generic.List[object]]::new()
@@ -287,6 +291,36 @@ function Get-LyricStats {
 }
 
 function Test-LyricSheet {
+    # Returns warnings for a YuE2 lyric sheet: text before the first [Section] tag, tags that are not
+    # common section names, sections with no lines, and sections not preceded by a blank line.
+    # YuE2 documents no syllable rule, so line length is not checked.
+    param([Parameter(Mandatory)][string]$Lyrics)
+    $stats = Get-LyricStats $Lyrics
+    $warnings = [System.Collections.Generic.List[string]]::new()
+    if (-not $stats.Sections.Count) {
+        $warnings.Add('No [Section] tags. YuE2 expects lyrics in tagged blocks such as [Verse] and [Chorus], separated by blank lines.')
+        return $warnings
+    }
+    $first = $stats.Sections[0].LineNumber
+    $orphans = @($stats.Lines | Where-Object LineNumber -lt $first)
+    if ($orphans.Count) { $warnings.Add("$($orphans.Count) line(s) come before the first section tag (line $first); put them under a tag.") }
+    $raw = $Lyrics -split "`r?`n"
+    foreach ($s in $stats.Sections) {
+        if ($s.Base -notin $script:LyricSectionTags) {
+            $warnings.Add("line $($s.LineNumber): [$($s.Tag)] is not a common section tag ($($script:LyricSectionTags -join ', ')); YuE2 publishes no tag list, so listen for how it is handled.")
+        }
+        if ($s.Lines -eq 0) {
+            $warnings.Add("line $($s.LineNumber): [$($s.Tag)] has no lines. YuE2 documents no instrumental-section tag; put instrumental parts in the ABC score or the style instead.")
+        }
+        if ($s.LineNumber -gt 1 -and $raw[$s.LineNumber - 2].Trim()) {
+            $warnings.Add("line $($s.LineNumber): [$($s.Tag)] is not preceded by a blank line; YuE2's examples separate sections with one.")
+        }
+    }
+    $warnings
+}
+
+
+function Test-AceStepLyricSheet {
     # Returns warnings against ACE-Step 1.5's lyric guidance: 6-10 syllables per line, known section
     # tags with short descriptions, an outro of 0-3 lines, and an ending tag last.
     param([Parameter(Mandatory)][string]$Lyrics, [int]$MaxSyllables = 10)
@@ -299,7 +333,7 @@ function Test-LyricSheet {
     }
     foreach ($s in $stats.Sections) {
         # '<instrument> solo' is fine for any instrument ([Guitar Solo], [Harmonica Solo], [Trumpet Solo]).
-        if ($s.Base -notin $script:LyricSectionTags -and $s.Base -notin $script:LyricEndTags -and $s.Base -notmatch '^[a-z ]+ solo$') {
+        if ($s.Base -notin $script:AceStepSectionTags -and $s.Base -notin $script:LyricEndTags -and $s.Base -notmatch '^[a-z ]+ solo$') {
             $warnings.Add("line $($s.LineNumber): [$($s.Tag)] is not a tag ACE-Step's examples use (e.g. [Verse], [Chorus], [Bridge], [Guitar Solo], [Instrumental Break - ...], [Outro - ...]).")
         }
         if (($s.Description -split '\s+').Count -gt 4) {
@@ -329,7 +363,194 @@ function Get-LyricDurationEstimate {
     }
 }
 
-Export-ModuleMember -Function Get-SyllableCount, Get-LyricStats, Test-LyricSheet, Get-LyricDurationEstimate, Get-StudioRepoRoot, Get-StudioConfigPath, Get-StudioConfig, Get-StudioConfigValue,
+
+# ------------------------------------------------------------------ YuE2 ABC scores
+function ConvertTo-KeySpec {
+    # 'A minor', 'Am', 'F#m', 'Bb', 'Eb major', 'Ador' -> [pscustomobject]{ Tonic; Mode; Name }.
+    # Returns $null if the text is not a key. Name is 'D minor', 'Bb major', 'A dorian', ...
+    param([AllowEmptyString()][string]$Key)
+    $k = "$Key".Trim() -replace '♯', '#' -replace '♭', 'b'
+    if ($k -notmatch '^(?<note>[A-Ga-g])(?<acc>[#b]?)\s*(?<mode>[A-Za-z]*)$') { return $null }
+    $tonic = $Matches['note'].ToUpperInvariant() + $Matches['acc']
+    $m = $Matches['mode']
+    $mode = switch -Regex -CaseSensitive ($m) {
+        '^$|^(?i:maj|major|ion|ionian)$' { 'major'; break }
+        '^m$|^(?i:min|minor|aeo|aeolian)$' { 'minor'; break }
+        '^(?i:dor|dorian)$' { 'dorian'; break }
+        '^(?i:mix|mixolydian)$' { 'mixolydian'; break }
+        '^(?i:phr|phrygian)$' { 'phrygian'; break }
+        '^(?i:lyd|lydian)$' { 'lydian'; break }
+        '^(?i:loc|locrian)$' { 'locrian'; break }
+        '^M$' { 'major'; break }
+        default { $null }
+    }
+    if (-not $mode) { return $null }
+    [pscustomobject]@{ Tonic = $tonic; Mode = $mode; Name = "$tonic $mode" }
+}
+
+function Get-AbcHeader {
+    # Reads the first meter (M:), unit length (L:), tempo (Q:) and key (K:) fields of a YuE2 ABC score.
+    # QuarterBpm is the tempo in quarter notes per minute (Q:3/8=60 is 90), which is what a DAW grid uses.
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Abc)
+    $h = [ordered]@{ Meter = $null; Unit = $null; Tempo = $null; QuarterBpm = $null; Key = $null; KeyName = $null }
+    foreach ($line in ($Abc -split "`r?`n")) {
+        if ($line -notmatch '^\s*(?<f>[MLQK]):\s*(?<v>.*?)\s*$') { continue }
+        $f = $Matches['f']; $v = $Matches['v']
+        switch ($f) {
+            'M' { if (-not $h.Meter) { $h.Meter = $v } }
+            'L' { if (-not $h.Unit) { $h.Unit = $v } }
+            'Q' { if (-not $h.Tempo) { $h.Tempo = $v } }
+            'K' { if (-not $h.Key) { $h.Key = ($v -split '\s+')[0] } }
+        }
+    }
+    if ($h.Tempo -match '^(?:(?<n>\d+)/(?<d>\d+)\s*=\s*)?(?<bpm>\d+(?:\.\d+)?)$') {
+        $beat = if ($Matches['n']) { [double]$Matches['n'] / [double]$Matches['d'] } else { 0.25 }
+        $h.QuarterBpm = [math]::Round([double]$Matches['bpm'] * $beat * 4, 1)
+    }
+    $spec = ConvertTo-KeySpec $h.Key
+    if ($spec) { $h.KeyName = $spec.Name }
+    [pscustomobject]$h
+}
+
+function Set-AbcTempo {
+    # Rewrites the first Q: field to the given quarter-note BPM, keeping the score's beat unit
+    # (Q:3/8=60 stays a dotted-quarter tempo). Adds Q:1/4=<bpm> after L: (or M:) when the score has
+    # none. Only the tempo is safe to rewrite: changing K: or M: without rewriting the notes would
+    # change the music, not just its label.
+    param([Parameter(Mandatory)][string]$Abc, [Parameter(Mandatory)][double]$Bpm)
+    $rx = [regex]'(?m)^\s*Q:[ \t]*(?:(?<n>\d+)/(?<d>\d+)\s*=)?.*$'
+    $m = $rx.Match($Abc)
+    if ($m.Success) {
+        $n = if ($m.Groups['n'].Success) { [int]$m.Groups['n'].Value } else { 1 }
+        $d = if ($m.Groups['d'].Success) { [int]$m.Groups['d'].Value } else { 4 }
+        $q = 'Q:{0}/{1}={2}' -f $n, $d, [math]::Round($Bpm / (4.0 * $n / $d))
+        return $rx.Replace($Abc, $q, 1)
+    }
+    $q = 'Q:1/4={0}' -f [math]::Round($Bpm)
+    $anchor = [regex]'(?m)^\s*[LM]:.*$'
+    $last = $anchor.Matches($Abc) | Select-Object -First 2 | Select-Object -Last 1
+    if (-not $last) { return "$q`n$Abc" }
+    $Abc.Insert($last.Index + $last.Length, "`n$q")
+}
+
+# ------------------------------------------------------------------ tempo measurement
+# AudioGetTempo (audio-separation-nodes-comfyui) fails in this ComfyUI's Python (librosa/numba error),
+# so tempo is measured here: ffmpeg decodes to mono 22.05 kHz float, then a spectral-flux onset
+# envelope is autocorrelated over 60-200 BPM with a mild preference for 120 BPM (the usual
+# beat-tracker prior). Like any onset-based estimate it can land on half or double the felt tempo.
+$script:TempoTypeLoaded = $false
+function Initialize-TempoEstimator {
+    if ($script:TempoTypeLoaded -or ('StudioTempo' -as [type])) { $script:TempoTypeLoaded = $true; return }
+    Add-Type -TypeDefinition @'
+using System;
+public static class StudioTempo {
+    static void Fft(double[] re, double[] im) {
+        int n = re.Length;
+        for (int i = 1, j = 0; i < n; i++) {
+            int bit = n >> 1;
+            for (; (j & bit) != 0; bit >>= 1) j ^= bit;
+            j ^= bit;
+            if (i < j) { double t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+        }
+        for (int len = 2; len <= n; len <<= 1) {
+            double ang = -2 * Math.PI / len;
+            double wr = Math.Cos(ang), wi = Math.Sin(ang);
+            for (int i = 0; i < n; i += len) {
+                double cr = 1, ci = 0;
+                for (int k = 0; k < len / 2; k++) {
+                    int a = i + k, b = i + k + len / 2;
+                    double xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+                    re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+                    double t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+                }
+            }
+        }
+    }
+    // Returns { bpm, confidence } for mono float samples.
+    public static double[] Estimate(float[] x, int sr) {
+        const int win = 2048, hop = 512;
+        int frames = (x.Length - win) / hop;
+        if (frames < 64) return new double[] { 0, 0 };
+        double[] hann = new double[win];
+        for (int i = 0; i < win; i++) hann[i] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / win);
+        int bins = win / 2;
+        double[] prev = new double[bins];
+        double[] env = new double[frames];
+        double[] re = new double[win], im = new double[win];
+        for (int f = 0; f < frames; f++) {
+            int o = f * hop;
+            for (int i = 0; i < win; i++) { re[i] = x[o + i] * hann[i]; im[i] = 0; }
+            Fft(re, im);
+            double flux = 0;
+            for (int k = 1; k < bins; k++) {
+                double mag = Math.Log(1 + 100 * Math.Sqrt(re[k] * re[k] + im[k] * im[k]));
+                double d = mag - prev[k];
+                if (d > 0) flux += d;
+                prev[k] = mag;
+            }
+            env[f] = flux;
+        }
+        // Remove the slow trend (moving average over ~1 s) and half-wave rectify.
+        int avg = Math.Max(1, sr / hop);
+        double[] e = new double[frames];
+        double run = 0;
+        for (int f = 0; f < frames; f++) {
+            run += env[f];
+            if (f >= avg) run -= env[f - avg];
+            double m = run / Math.Min(f + 1, avg);
+            e[f] = Math.Max(0, env[f] - m);
+        }
+        double fps = (double)sr / hop;
+        int minLag = (int)Math.Floor(fps * 60 / 200), maxLag = (int)Math.Ceiling(fps * 60 / 60);
+        double[] ac = new double[maxLag + 2];
+        for (int lag = minLag - 1; lag <= maxLag + 1; lag++) {
+            double s = 0;
+            for (int f = lag; f < frames; f++) s += e[f] * e[f - lag];
+            ac[lag] = s / (frames - lag);
+        }
+        double best = -1, sum = 0; int bestLag = minLag; int count = 0;
+        for (int lag = minLag; lag <= maxLag; lag++) {
+            double bpm = 60 * fps / lag;
+            double prior = Math.Exp(-0.5 * Math.Pow(Math.Log(bpm / 120.0, 2) / 1.0, 2));
+            double score = ac[lag] * prior;
+            sum += score; count++;
+            if (score > best) { best = score; bestLag = lag; }
+        }
+        double a = ac[bestLag - 1], b = ac[bestLag], c = ac[bestLag + 1];
+        double den = a - 2 * b + c;
+        double shift = den != 0 ? 0.5 * (a - c) / den : 0;
+        if (Math.Abs(shift) > 1) shift = 0;
+        double tempo = 60 * fps / (bestLag + shift);
+        double conf = sum > 0 ? best / (sum / count) : 0;
+        return new double[] { tempo, conf };
+    }
+}
+'@
+    $script:TempoTypeLoaded = $true
+}
+
+function Measure-AudioTempo {
+    # Estimated tempo of an audio file in BPM (quarter notes if the music has a clear quarter pulse),
+    # with a confidence ratio (best score / mean score; under about 1.5 means no clear pulse).
+    param([Parameter(Mandatory)][string]$Path, [double]$MaxSeconds = 120)
+    Initialize-TempoEstimator
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("studio-tempo-{0}.f32" -f [guid]::NewGuid())
+    try {
+        & ffmpeg -v error -y -t $MaxSeconds -i $Path -af 'pan=mono|c0=0.5*c0+0.5*c1,aresample=22050' -f f32le -acodec pcm_f32le $tmp 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            & ffmpeg -v error -y -t $MaxSeconds -i $Path -af 'aresample=22050' -ac 1 -f f32le -acodec pcm_f32le $tmp 2>$null
+            if ($LASTEXITCODE -ne 0) { throw "ffmpeg could not decode $Path" }
+        }
+        $bytes = [IO.File]::ReadAllBytes($tmp)
+        $samples = [float[]]::new($bytes.Length / 4)
+        [Buffer]::BlockCopy($bytes, 0, $samples, 0, $samples.Length * 4)
+        $r = [StudioTempo]::Estimate($samples, 22050)
+        [pscustomobject]@{ Bpm = [math]::Round($r[0], 1); Confidence = [math]::Round($r[1], 2) }
+    }
+    finally { Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue }
+}
+
+Export-ModuleMember -Function Measure-AudioTempo, ConvertTo-KeySpec, Get-AbcHeader, Set-AbcTempo, Get-SyllableCount, Get-LyricStats, Test-LyricSheet, Test-AceStepLyricSheet, Get-LyricDurationEstimate, Get-StudioRepoRoot, Get-StudioConfigPath, Get-StudioConfig, Get-StudioConfigValue,
     Resolve-StudioPath, Set-StudioConfigValue, Get-ComfyModelsDir, Test-ComfyApi, Invoke-NativeCommand,
     Assert-ComfyServer, Import-ComfyWorkflow, Find-ComfyNode, Invoke-ComfyFree, Submit-ComfyPrompt, Wait-ComfyPrompt,
     Get-ComfyOutputFiles, Send-ComfyUpload, Get-AudioStreamInfo, ConvertTo-StudioSlug, Find-SchemaComboValues

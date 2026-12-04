@@ -4,6 +4,28 @@ Choices that shape how the pipeline is built, with the evidence behind them. New
 
 Entries dated 2026-11-27 were made in `music-speakeasy-workflow`, which this toolset was copied from on 2026-12-01; they still apply here.
 
+## 2026-12-04 — Graph A drafts with YuE2; ACE-Step stays as the fallback
+
+**Decision.** Briar & Brimstone now drafts with YuE2 like Motley Pirates and Speakeasy, so all three projects share one drafting pipeline: an editable ABC score, then sung takes, then a chord chart, lead sheet and guide MIDI.
+- **Graph A.** `Workflows/01_draft_yue2_api.json` and `Scripts/New-SongDraft.ps1` are Motley Pirates' (no vocal cue: the YuE2 vocal is the lead here). It plans a score (`YuE2GenerateABC`), re-plans until key and meter match the preset, then renders takes from it (`-PlanOnly`, `-AbcPath`). Each take is saved with its `.abc`, and `draft_meta.json` records the score's headers, the measured tempo, and the model and licence.
+- **Song sheets.** `Scripts/Export-SongSheet.ps1` (with Speakeasy's section-pairing fix) and the ABC tool checks in `Test-StudioEnv.ps1` (`abcm2ps`, `abc2midi`, keys `AbcM2psExe` / `Abc2MidiExe` in the example config).
+- **Shared helpers.** `StudioCommon.psm1` is Speakeasy's: score helpers (`Get-AbcHeader`, `Set-AbcTempo`, `ConvertTo-KeySpec`), `Measure-AudioTempo`, a YuE2 `Test-LyricSheet` and the ACE-Step `Test-AceStepLyricSheet`. `Set-SongEnd.ps1` trims only ACE-Step takes. `Export-SongStems.ps1` points YuE2 exports to the lyric audit and the sheet. `Test-Workflows.ps1`, `Install-ComfyAudioStack.ps1` and `Export-NodeSchemas.ps1` cover YuE2 too, and `node_schemas.json` was re-exported.
+- **Presets.** `Styles/genre_presets.json` is rewritten as YuE2 comma lists from the same words, keeping the six presets, four personas, keys, meters and tempos. It adds `checkpoint` (int8), `max_duration` (300) and `multi_voice` (true only for `brimstone-gospel`, the duet with gang vocals). `southern-gothic`'s 6/8 tempo is now in quarter notes, 102 (a dotted-quarter pulse of 68, the old value); this reading of the old 68 is a guess, so check it by ear.
+- **ACE-Step fallback.** The old drafter is `Scripts/New-SongDraftAceStep.ps1`, with its prose presets in `Styles/acestep_presets.json`.
+- **Docs.** CLAUDE.md, README, `Lyrics/README.md` (YuE2 lyric rules first) and the research skill's `TEST SHORT` demo rule (`-PlanOnly`, then `-AbcPath` with a ceiling sized from the score) are updated.
+
+**Why.** You asked for YuE2 as the primary model in all three projects, with the ABC score, MIDI, chord charts and song sheets. YuE2 writes an editable score with chord symbols, which ACE-Step cannot, and its takes end where the score ends. The CC BY-NC 4.0 weights are accepted for your use as an individual creator, as in Motley Pirates; the model and licence are recorded in every draft.
+
+**Smoke test (2026-12-04, int8, `smoke_test.txt`, `dark-country`, `-MaxDuration 60 -Variations 1`).**
+- **Plans.** E minor was asked for; three plans came back D#m, Dm (2/4) and Dm, all at `Q:1/4=75`, so none matched the preset's key. The first plan was kept. Speakeasy and Motley Pirates saw the same key drift.
+- **Render.** The take rendered in 23.4 s with a GPU peak of 5887 MiB. It was cut off at the 60 s ceiling, and its tempo measured 148.3 BPM (double time).
+- **Sheet.** `Export-SongSheet.ps1` placed all 6 lyric lines, found the chords D#m, C#, G# and F#, and wrote `chord_chart.txt`, `lead_sheet.abc` / `.xhtml` / `.pdf` and `guide.mid`.
+- **Not heard yet.** The take is in `workspace/Drafts/2026-12-04-yue2-smoke-test`, for the listening checkpoint.
+
+**Still open.**
+- **Symphonic wording.** The Symphonic paperwork from `New-ReleasePackage.ps1` still names ACE-Step 1.5 (Apache-2.0), as in Motley Pirates and Speakeasy. Settle how to word YuE2's licence before the first Symphonic release of a YuE2 song.
+- **Lyric files.** The existing lyric files keep their ACE-Step ending and instrumental tags. Drop those before drafting one with YuE2.
+
 ## 2026-12-04 — Shared fixes from Motley Pirates and Speakeasy
 
 **Decision.**

@@ -187,6 +187,15 @@ foreach ($tool in 'ffmpeg', 'git', 'claude') {
     else { Add-CheckResult $tool 'FAIL' 'Not found on PATH' }
 }
 
+foreach ($tool in @(@{ Name = 'abcm2ps'; Key = 'AbcM2psExe' }, @{ Name = 'abc2midi'; Key = 'Abc2MidiExe' })) {
+    $raw = if ($Config.PSObject.Properties[$tool.Key]) { "$($Config.($tool.Key))" } else { '' }
+    $resolved = Resolve-StudioPath $raw
+    $cmd = Get-Command $tool.Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($resolved -and (Test-Path -LiteralPath $resolved -PathType Leaf)) { Add-CheckResult $tool.Name 'PASS' $resolved }
+    elseif ($cmd) { Add-CheckResult $tool.Name 'PASS' $cmd.Source }
+    else { Add-CheckResult $tool.Name 'WARN' "Optional: only Export-SongSheet.ps1 uses it (put it on PATH or set $($tool.Key))." }
+}
+
 $uv = Get-Command uv -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($uv) { Add-CheckResult 'uv' 'PASS' $uv.Source }
 else { Add-CheckResult 'uv' 'WARN' 'Not on PATH (optional)' }

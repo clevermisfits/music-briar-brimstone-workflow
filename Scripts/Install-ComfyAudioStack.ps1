@@ -7,8 +7,10 @@
     Reads studio.config.local.json and installs into <ComfyUiRoot>\custom_nodes using only
     <ComfyUiPython>:
 
-      1. ACE-Step 1.5 (2B turbo). Uses ComfyUI's native nodes when the build has them;
-         otherwise clones ACE-Step-ComfyUI and sets up ACE-Step-1.5 with uv sync.
+      1. YuE2 (Graph A and C): checks that ComfyUI has its native YuE2 nodes and a YuE2 checkpoint
+         (nothing is installed; YuE2 is part of core ComfyUI). Then ACE-Step 1.5 (2B turbo), the fallback
+         drafter: uses ComfyUI's native nodes when the build has them; otherwise clones ACE-Step-ComfyUI
+         and sets up ACE-Step-1.5 with uv sync.
       2. ComfyUI-MelBandRoFormer, plus MelBandRoformer_fp32.safetensors in diffusion_models.
       3. audio-separation-nodes-comfyui (Hybrid Demucs).
       4. TTS-Audio-Suite (RVC), and records its RVC model folder as RvcModelsDir.
@@ -210,8 +212,25 @@ $pinsBefore | Set-Content -LiteralPath $script:Constraints -Encoding ascii
 Write-Detail ('Pinned: ' + ($pinsBefore -join ', '))
 
 try {
-    # -------------------------------------------------------------- 1. ACE-Step 1.5
-    Write-Step 'ACE-Step 1.5 (2B turbo only)'
+    # -------------------------------------------------------------- 1. YuE2 (core ComfyUI nodes)
+    Write-Step 'YuE2 (native ComfyUI nodes, no custom pack)'
+    $nativeYue = Select-String -Path (Join-Path $script:ComfyRoot 'comfy_extras\*.py') -SimpleMatch 'YuE2GenerateMusic' -List -ErrorAction SilentlyContinue
+    if ($nativeYue) {
+        Write-Detail "Native YuE2 nodes found ($(Split-Path -Leaf $nativeYue.Path))."
+    }
+    else {
+        Write-StepWarning 'This ComfyUI build has no native YuE2 nodes (comfy_extras\nodes_yue2.py). Update ComfyUI; do not install a custom YuE2 pack (see Docs/DECISIONS.md).'
+    }
+    # ComfyUI looks for checkpoints in the shared models folder and in the install's own models folder.
+    $yueDirs = @($modelsDir, (Join-Path $script:ComfyRoot 'models')) | Select-Object -Unique | Where-Object { Test-Path -LiteralPath $_ }
+    $yueFiles = @(foreach ($d in $yueDirs) { Get-ChildItem -LiteralPath (Join-Path $d 'checkpoints') -File -Filter 'yue2_*' -ErrorAction SilentlyContinue })
+    foreach ($f in $yueFiles) { Write-Detail ("Checkpoint: {0} ({1:N0} MB)" -f $f.FullName, ($f.Length / 1MB)) }
+    if (-not ($yueFiles | Where-Object Name -eq 'yue2_3b_int8_convrot.safetensors')) {
+        Write-StepWarning 'yue2_3b_int8_convrot.safetensors not found in a checkpoints folder. Graph A defaults to it; download it from huggingface.co/Comfy-Org/YuE2 (weights: CC BY-NC 4.0).'
+    }
+
+    # -------------------------------------------------------------- 1b. ACE-Step 1.5 (fallback drafter)
+    Write-Step 'ACE-Step 1.5 (2B turbo only; New-SongDraftAceStep.ps1)'
     $nativeAce = Select-String -Path (Join-Path $script:ComfyRoot 'comfy_extras\*.py') -SimpleMatch 'TextEncodeAceStepAudio1.5' -List -ErrorAction SilentlyContinue
     if ($nativeAce) {
         Write-Detail "Native ACE-Step 1.5 nodes found ($(Split-Path -Leaf $nativeAce.Path)); skipping ACE-Step-ComfyUI."
@@ -243,7 +262,7 @@ try {
         }
     }
     if (-not ($aceFiles | Where-Object { $_.Name -notmatch '(?i)(^|[_\-.])xl([_\-.]|$)' })) {
-        Write-StepWarning 'No ACE-Step 1.5 2B checkpoint found under the models folder. Graph A needs one.'
+        Write-StepWarning 'No ACE-Step 1.5 2B checkpoint found under the models folder. New-SongDraftAceStep.ps1 (the fallback drafter) needs one.'
     }
 
     # -------------------------------------------------------------- 2. Mel-Band RoFormer

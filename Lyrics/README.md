@@ -14,9 +14,23 @@ ACE-Step reads each `.txt` file as-is, section tags included, so the files hold 
 
 When registering a traditional song, list the composition as **Traditional** (public domain) and credit only your arrangement; see `Docs/DISTRIBUTION_RUNBOOK.md`.
 
-## Writing lyrics for ACE-Step
+## Writing lyrics for YuE2
 
-`New-SongDraft.ps1` checks each lyric against ACE-Step 1.5's official guidance and prints warnings (see `reports/ACE Step music quality practices.md`):
+`New-SongDraft.ps1` checks only what YuE2 documents and prints warnings:
+
+- **Tagged sections separated by blank lines:** `[Verse]`, `[Pre-Chorus]`, `[Chorus]`, `[Bridge]`, `[Outro]` and the like, each followed by its lines. Text before the first tag is flagged.
+- **No empty tags.** YuE2 has no instrumental-section tag: intros and solos are planned into the score (or asked for in the style). Edit the score to lengthen or cut them.
+- **No ending tag needed.** YuE2 stops where its score ends, so `[Final Chord]`, `[Song Ends Abruptly]` and the like are ACE-Step tags.
+
+YuE2 publishes no syllables-per-line rule, but singable, even lines still help the planner fit notes to words. `Export-SongSheet.ps1` lists the lines where the score's notes and the lyric's syllables differ.
+
+**Before rendering, check the planned score:** how long the `% intro` runs, whether the key and meter match (the script re-plans up to `-PlanAttempts` times), and how many bars it has. `-MaxDuration` is a ceiling, not a length: size it from the score (bars × 240 ÷ BPM seconds in 4/4, plus a few seconds), or a take is cut off before the end. Run `Scripts/Test-VocalLyrics.ps1` on the stems to check every line was sung.
+
+The suggested settings in the table above were written for ACE-Step (`-Duration`); with YuE2 use `-MaxDuration` sized from the score instead. The ACE-Step lyric files keep their empty instrumental tags and ending tags; drop those before drafting one with YuE2 (the words stay the same).
+
+## The ACE-Step fallback
+
+`New-SongDraftAceStep.ps1` checks each lyric against ACE-Step 1.5's official guidance and prints warnings (see `reports/ACE Step music quality practices.md`):
 
 - **6-10 syllables per line**, with matching lines within a syllable or two of each other. Split long lines at their commas instead of rewording.
 - **Section tags from the official examples:** `[Intro]`, `[Verse 1]`, `[Pre-Chorus]`, `[Chorus]`, `[Final Chorus]`, `[Bridge]`, `[Guitar Solo]`, `[Instrumental Break - Guitar Solo]`, `[Outro]`. A short ` - description` (1-4 words) helps; longer ones can get sung. Keep the description consistent with the caption.

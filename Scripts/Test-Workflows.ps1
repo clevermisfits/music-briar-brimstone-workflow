@@ -122,8 +122,45 @@ $presetPath = Join-Path $repo 'Styles\genre_presets.json'
 try {
     $catalog = Get-Content -LiteralPath $presetPath -Raw | ConvertFrom-Json -AsHashtable -Depth 20
     $checks++
+    # YuE2 has no key/meter inputs: presets hold intended values that New-SongDraft.ps1 compares with
+    # the planned score's K:/M: headers, so check they parse the way that comparison parses them.
+    $modes = @(Find-SchemaComboValues -Schemas $schemas -ClassType 'YuE2GenerateMusic' -InputName 'mode')
+    $maxDur = $schemas['nodes']['YuE2GenerateMusic']['input']['required']['max_duration'][1]
+    foreach ($name in $catalog['personas'].Keys) {
+        $checks++
+        $ps = "$($catalog['personas'][$name]['style'])"
+        if ([string]::IsNullOrWhiteSpace($ps)) { $failures.Add("persona '$name': empty style") }
+        if ($ps -match '(?i)\bbpm\b') { $failures.Add("persona '$name': style names a tempo; New-SongDraft.ps1 adds '<bpm> BPM' itself") }
+    }
+    foreach ($name in $catalog['presets'].Keys) {
+        $p = $catalog['presets'][$name]
+        $where = "preset '$name'"
+        $checks += 8
+        if ([string]::IsNullOrWhiteSpace($p['style'])) { $failures.Add("${where}: empty style") }
+        elseif ($p['style'] -match '(?i)\bbpm\b') { $failures.Add("${where}: style names a tempo; New-SongDraft.ps1 adds '<bpm> BPM' itself") }
+        if (-not $catalog['personas'].Contains("$($p['persona'])")) { $failures.Add("${where}: persona '$($p['persona'])' is not defined") }
+        if (-not (ConvertTo-KeySpec "$($p['key'])")) { $failures.Add("${where}: key '$($p['key'])' is not a key the score check understands (e.g. 'D minor', 'G major', 'A dorian')") }
+        if ("$($p['time_signature'])" -notmatch '^\d+/(2|4|8|16)$') { $failures.Add("${where}: time signature '$($p['time_signature'])' is not an ABC meter like 4/4, 3/4 or 6/8") }
+        $lo, $hi = $p['bpm_range']
+        if (-not ($p['bpm'] -ge 30 -and $p['bpm'] -le 300 -and $lo -le $p['bpm'] -and $p['bpm'] -le $hi)) { $failures.Add("${where}: bpm $($p['bpm']) outside 30-300 or its bpm_range $lo-$hi") }
+        if ($p.Contains('checkpoint') -and "$($p['checkpoint'])" -notin 'int8', 'bf16' -and "$($p['checkpoint'])" -notmatch '^yue2_.*\.safetensors$') { $failures.Add("${where}: checkpoint '$($p['checkpoint'])' is not int8, bf16 or a yue2_*.safetensors name") }
+        if ($p.Contains('max_duration') -and -not ([double]$p['max_duration'] -ge [double]$maxDur['min'] -and [double]$p['max_duration'] -le [double]$maxDur['max'])) { $failures.Add("${where}: max_duration $($p['max_duration']) outside YuE2GenerateMusic's $($maxDur['min'])-$($maxDur['max'])") }
+        if (-not $p.Contains('multi_voice') -or $p['multi_voice'] -isnot [bool]) { $failures.Add("${where}: multi_voice must be true or false (true = several singers in the vocal stem, never RVC)") }
+        if ($p.Contains('mode') -and $modes -notcontains "$($p['mode'])") { $failures.Add("${where}: mode '$($p['mode'])' is not one of $($modes -join ', ')") }
+    }
+    Write-Host "   $($catalog['presets'].Count) presets, $($catalog['personas'].Count) personas checked"
+}
+catch { $failures.Add("genre_presets.json: $($_.Exception.Message)") }
+
+# ------------------------------------------------------------------ ACE-Step fallback presets
+Write-Host '== Styles/acestep_presets.json'
+$presetPath = Join-Path $repo 'Styles\acestep_presets.json'
+try {
+    $catalog = Get-Content -LiteralPath $presetPath -Raw | ConvertFrom-Json -AsHashtable -Depth 20
+    $checks++
     $keys = @(Find-SchemaComboValues -Schemas $schemas -ClassType 'TextEncodeAceStepAudio1.5' -InputName 'keyscale')
     $beats = @(Find-SchemaComboValues -Schemas $schemas -ClassType 'TextEncodeAceStepAudio1.5' -InputName 'timesignature')
+    # The close-miked vocal cue is opt-in here (New-SongDraftAceStep.ps1 -DryVocalCue), so it is not counted.
     foreach ($name in $catalog['personas'].Keys) {
         $checks++
         if ([string]::IsNullOrWhiteSpace($catalog['personas'][$name]['style'])) { $failures.Add("persona '$name': empty style") }
@@ -131,7 +168,7 @@ try {
     foreach ($name in $catalog['presets'].Keys) {
         $p = $catalog['presets'][$name]
         $where = "preset '$name'"
-        $checks += 6
+        $checks += 7
         if ([string]::IsNullOrWhiteSpace($p['style'])) { $failures.Add("${where}: empty style") }
         if (-not $catalog['personas'].Contains("$($p['persona'])")) { $failures.Add("${where}: persona '$($p['persona'])' is not defined") }
         if ($keys -notcontains "$($p['key'])") { $failures.Add("${where}: key '$($p['key'])' is not an ACE-Step keyscale option") }
@@ -145,7 +182,7 @@ try {
     }
     Write-Host "   $($catalog['presets'].Count) presets, $($catalog['personas'].Count) personas checked"
 }
-catch { $failures.Add("genre_presets.json: $($_.Exception.Message)") }
+catch { $failures.Add("acestep_presets.json: $($_.Exception.Message)") }
 
 # ------------------------------------------------------------------ privacy scan
 Write-Host '== privacy scan'

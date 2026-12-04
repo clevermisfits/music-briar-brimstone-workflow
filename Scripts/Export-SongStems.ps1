@@ -27,7 +27,7 @@
 .PARAMETER VoiceModel
     RVC voice: 'local:<name>.pth' or a bare name for a model deployed with Deploy-VoiceModel.ps1, or any
     other voice ComfyUI lists (e.g. a TTS-Audio-Suite catalogue voice). Default: DefaultVoiceModel from
-    studio.config.local.json. When neither is set, the RVC swap is skipped and the ACE-Step vocal stays
+    studio.config.local.json. When neither is set, the RVC swap is skipped and the draft model's own vocal (YuE2) stays
     the lead: Briar & Brimstone's default until your own voice model is trained.
 
 .PARAMETER PitchShift
@@ -50,7 +50,7 @@
 
 .EXAMPLE
     pwsh -File Scripts/Export-SongStems.ps1 -InputWav workspace\Drafts\2026-12-01-pretty-polly\take_02_seed123.wav
-    No voice model set: keeps the ACE-Step vocal as the lead (02_vocals_orig).
+    No voice model set: keeps the draft model's own vocal (YuE2) as the lead (02_vocals_orig).
 
 .EXAMPLE
     pwsh -File Scripts/Export-SongStems.ps1 -InputWav workspace\Drafts\2026-12-01-pretty-polly\take_02_seed123.wav -VoiceModel myvoice
@@ -86,11 +86,11 @@ $repo = Get-StudioRepoRoot
 $config = Get-StudioConfig
 if (-not $ComfyUrl) { $ComfyUrl = $config.ComfyUiUrl }
 
-# Briar & Brimstone starts on ACE-Step's own vocals: with no -VoiceModel and no DefaultVoiceModel in the
+# Briar & Brimstone starts on the draft model's own vocals (YuE2): with no -VoiceModel and no DefaultVoiceModel in the
 # config, the RVC swap is skipped. Set DefaultVoiceModel once your own voice is deployed.
 if (-not $PSBoundParameters.ContainsKey('VoiceModel')) { $VoiceModel = Get-StudioConfigValue $config 'DefaultVoiceModel' }
 if (-not $SkipRvc -and [string]::IsNullOrWhiteSpace($VoiceModel)) {
-    Write-Host 'No voice model set (-VoiceModel or DefaultVoiceModel): keeping the ACE-Step vocal; RVC skipped.' -ForegroundColor Yellow
+    Write-Host 'No voice model set (-VoiceModel or DefaultVoiceModel): keeping the draft model''s own vocal; RVC skipped.' -ForegroundColor Yellow
     $SkipRvc = [switch]$true
 }
 $outputDir = Resolve-StudioPath (Get-StudioConfigValue $config 'ComfyUiOutputDir')
@@ -127,7 +127,7 @@ if ($multiVoice -and -not $SkipRvc) {
     if ($PSBoundParameters.ContainsKey('VoiceModel')) {
         throw "Preset '$presetName' is multi_voice (several singers in one vocal stem), which is never RVC-converted. Leave -VoiceModel unset or pass -SkipRvc."
     }
-    Write-Host "Preset '$presetName' is multi_voice: RVC skipped, the ACE-Step vocal stays." -ForegroundColor Yellow
+    Write-Host "Preset '$presetName' is multi_voice: RVC skipped, the draft's own vocal stays." -ForegroundColor Yellow
     $SkipRvc = [switch]$true
 }
 if (-not $SongSlug) {
@@ -154,7 +154,7 @@ if (-not $SkipRvc) {
     if (-not $voice) {
         $locals = $live | Where-Object { $_ -like 'local:*' }
         throw ("Voice model '$VoiceModel' is not available in ComfyUI. Deployed: $(if ($locals) { $locals -join ', ' } else { 'none' }). " +
-               "Deploy one with Scripts/Deploy-VoiceModel.ps1, pick another voice ComfyUI lists, or leave -VoiceModel unset to keep the ACE-Step vocal.")
+               "Deploy one with Scripts/Deploy-VoiceModel.ps1, pick another voice ComfyUI lists, or leave -VoiceModel unset to keep the draft model's own vocal.")
     }
     # 'local:' only means the file is on disk; a downloaded catalogue voice is local too. A voice counts
     # as deployed (yours) only if Deploy-VoiceModel.ps1 put it in RvcModelsDir.
@@ -245,7 +245,7 @@ $meta = [ordered]@{
     source_take     = if ($take) { [ordered]@{ take = $take.take; seed = $take.seed } } else { $null }
     preset          = $presetName
     multi_voice     = $multiVoice
-    lead_vocal      = if ($SkipRvc) { 'AI-generated: the ACE-Step vocal, not the artist singing' } else { 'RVC-converted lead vocal' }
+    lead_vocal      = if ($SkipRvc) { 'AI-generated: the draft model''s own vocal, not the artist singing' } else { 'RVC-converted lead vocal' }
     generator       = if ($draftMeta -and $draftMeta.generator) { $draftMeta.generator } else { $null }
     bpm             = if ($Bpm) { $Bpm } else { $null }
     key             = if ($Key) { $Key } else { $null }
@@ -268,4 +268,10 @@ $meta = [ordered]@{
 Write-Host ''
 foreach ($w in $warnings) { Write-Host "WARNING: $w" -ForegroundColor Yellow }
 Write-Host "Stems: $destDir" -ForegroundColor Green
-Write-Host "Next: pwsh -File Scripts/Set-SongEnd.ps1 -ExportDir '$destDir' (ends the song shortly after the last lyric)."
+if ($draftMeta -and "$($draftMeta.generator.model)" -match 'YuE2') {
+    # YuE2 takes end where the score ends: no tail to trim.
+    Write-Host "Next: pwsh -File Scripts/Test-VocalLyrics.ps1 -ExportDir '$destDir' (lyric audit), then Scripts/Export-SongSheet.ps1 (chord chart and lead sheet)."
+}
+else {
+    Write-Host "Next: pwsh -File Scripts/Set-SongEnd.ps1 -ExportDir '$destDir' (ends the song shortly after the last lyric)."
+}

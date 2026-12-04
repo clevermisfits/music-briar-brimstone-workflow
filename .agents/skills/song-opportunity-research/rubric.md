@@ -21,7 +21,7 @@ Weights can change after calibration (see "Calibration" below); the current weig
 | Score | Verdict | What to do |
 |---|---|---|
 | **80–100** | `GREENLIGHT` | Produce the full track, with a matching Shorts teaser built around the core hook. |
-| **65–79** | `TEST SHORT` | Produce a 30–45 second chorus or verse demo first (`New-SongDraft.ps1 -Duration 45 -Variations 2`) and test it on YouTube Shorts before committing full production time. |
+| **65–79** | `TEST SHORT` | Produce a 30–45 second chorus or verse demo first (`New-SongDraft.ps1 -PlanOnly`, then `-AbcPath <score> -Variations 2` with `-MaxDuration` sized from the score) and test it on YouTube Shorts before committing full production time. |
 | **Under 65** | `SKIP` | Add the keyword or theme to `Research/skip_list.md`; mark near-misses (55–64) for targeted Stage 2 vidIQ comment/keyword validation if desired. |
 
 ## Calibration

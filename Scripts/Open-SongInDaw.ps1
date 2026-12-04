@@ -91,7 +91,7 @@ $voiceDeployed = if ($deployedFlag) { [bool]$deployedFlag.Value }
 $placeholderVoice = -not $rvcSkipped -and -not $voiceDeployed
 
 $voiceNote = if ($rvcSkipped) {
-    '> **Note:** this export has no RVC vocal. The ACE-Step vocal, `02_vocals_orig`, is the lead (Briar & Brimstone''s default until the artist''s own voice model is trained). It may hold a duet or harmony parts in one stem; they cannot be separated, so treat it as one lead.'
+    '> **Note:** this export has no RVC vocal. The draft model''s own vocal (YuE2), `02_vocals_orig`, is the lead (Briar & Brimstone''s default until the artist''s own voice model is trained). It may hold a duet or harmony parts in one stem; they cannot be separated, so treat it as one lead.'
 } elseif ($placeholderVoice) {
     "> **Note:** ``01_vocals_rvc`` uses the placeholder voice ``$voiceModel`` (not one deployed with Deploy-VoiceModel.ps1), not the artist's own voice. Treat it as a stand-in."
 } else { '' }

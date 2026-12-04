@@ -1,89 +1,95 @@
 {
-  "_about": "Briar & Brimstone style presets for Scripts/New-SongDraft.ps1 (-Preset, -Persona). Captions follow the shape of ACE-Step 1.5's official examples (examples/text2music): short prose, ordered mood and genre, then instruments ('style'), then the singer (the persona), then production ('production'). ComfyUI does not rewrite captions, so write them in that shape. Lead with a well-known genre (outlaw country, Southern rock, blues rock, Americana, country-folk); keep key, BPM and tempo words out of the caption (they go in bpm/key/time_signature) and describe arrangements positively instead of with negations. The caption should stay under 512 characters. Keys must be ACE-Step keyscale options ('E minor', 'Bb major', ...). Time signatures: 4/4, 3/4, 6/8 or 2/4. 'syllables_per_sec' sizes the draft duration from the lyric (ComfyUI makes ACE-Step fill the whole duration); Set-SongEnd.ps1 prints the measured rate after each song, so tune it from there. Scripts/Test-Workflows.ps1 checks this file against Workflows/node_schemas.json. Reasoning: reports/ACE Step music quality practices.md.",
+  "_about": "Briar & Brimstone style presets for Scripts/New-SongDraft.ps1 (YuE2, Graph A) via -Preset and -Persona. YuE2's own style examples are short comma lists naming genre, instruments, vocal character, mood and tempo (e.g. 'Jazz-funk, warm lead vocal, Rhodes piano, electric bass, tight drums'), so 'style' fields are comma lists, not prose. Lead with a well-known genre (outlaw country, Southern rock, blues rock, Americana). The script builds the style as: language, the preset's style, the persona's style, -Style, then '<bpm> BPM' (YuE2's docs ask for tempo in the style). Do not put the BPM in these fields. YuE2 has no BPM, key or meter inputs: bpm, key and time_signature are the INTENDED values, which the script compares with the planned ABC score's Q:, K: and M: headers (re-planning until key and meter match). 'bpm' is quarter notes per minute, the value MorningDAW's grid uses; for 6/8 a dotted-quarter pulse of 68 is 102 here. 'checkpoint' is int8 or bf16. 'max_duration' is the render ceiling in seconds; YuE2 can stop earlier (keep songs under about 3:40 on 8 GB). 'multi_voice' marks presets whose vocal stem holds several singers (duets, gang vocals): never RVC-convert those. The words come from the ACE-Step presets (now Styles/acestep_presets.json, for the fallback New-SongDraftAceStep.ps1); keys, meters and tempos are unchanged. Untested by ear with YuE2: tune them only from what was heard. Scripts/Test-Workflows.ps1 checks this file.",
   "personas": {
     "male-baritone": {
       "description": "Weathered low male lead, outlaw register.",
-      "style": "A deep, gravelly male baritone vocal with a weathered Southern drawl, delivered like a world-weary storyteller."
+      "style": "deep gravelly male baritone lead vocal, weathered Southern drawl, world-weary storytelling delivery"
     },
     "male-growl": {
       "description": "Very deep, raspy male bass with a gravel growl (the 'Every Saint Has a Shovel' voice).",
-      "style": "A very deep, raspy male bass vocal with a gruff gravel growl and a worn-out Southern drawl."
+      "style": "very deep raspy male bass lead vocal, gruff gravel growl, worn-out Southern drawl"
     },
     "female-alto": {
       "description": "Haunting, smoky low female lead, Southern Gothic and murder-ballad register.",
-      "style": "A haunting, smoky female vocal in a low register, plaintive and close, with a gentle Appalachian twang and restrained vibrato."
+      "style": "haunting smoky female alto lead vocal, low register, plaintive and close, gentle Appalachian twang, restrained vibrato"
     },
     "duet": {
       "description": "Male baritone and female alto trading verses, high-lonesome harmony on the chorus.",
-      "style": "A gravelly male baritone and a haunting, smoky female vocal trade verses and join in close high-lonesome harmony on the chorus."
+      "style": "male and female duet, gravelly male baritone and smoky female alto trading verses, close high lonesome harmony on the chorus"
     }
   },
   "presets": {
     "dark-country": {
       "description": "Slow-burn outlaw country ballad with a Southern rock edge: tremolo guitar, resonator slide, pedal steel.",
-      "style": "A dark, slow-burning outlaw country ballad with a gritty Southern rock edge, built on tremolo electric guitar, resonator slide guitar, and mournful pedal steel guitar.",
-      "production": "The production is raw and organic, like a live band in a small room, with a steady kick-and-snare shuffle, electric bass, and a lonesome, ominous country mood.",
+      "style": "outlaw country, dark country ballad, Southern rock edge, tremolo electric guitar, resonator slide guitar, mournful pedal steel, electric bass, kick and snare shuffle, live band in a small room, raw, organic, lonesome, ominous",
       "persona": "male-baritone",
+      "multi_voice": false,
       "bpm": 76,
       "bpm_range": [60, 100],
       "key": "E minor",
       "time_signature": "4/4",
-      "syllables_per_sec": 3.3
+      "checkpoint": "int8",
+      "max_duration": 300
     },
     "outlaw-blues-rock": {
       "description": "Gritty Southern blues rock with an outlaw country edge: overdriven slide, bluesy lead solos, heavy stomping drums.",
-      "style": "A gritty, menacing Southern blues rock and outlaw country track with overdriven slide guitar, bluesy lead guitar solos, heavy stomping drums, and thick electric bass.",
-      "production": "The production is raw and dirty, with a slow, heavy, swampy groove and vintage tube amp warmth.",
+      "style": "Southern blues rock, outlaw country, overdriven slide guitar, bluesy lead guitar solos, heavy stomping drums, thick electric bass, slow heavy swampy groove, vintage tube amp warmth, gritty, menacing, raw",
       "persona": "male-growl",
+      "multi_voice": false,
       "bpm": 72,
       "bpm_range": [60, 100],
       "key": "E minor",
       "time_signature": "4/4",
-      "syllables_per_sec": 3.3
+      "checkpoint": "int8",
+      "max_duration": 300
     },
     "southern-gothic": {
       "description": "Americana noir: pump organ, bowed bass, slide resonator, stomps; eerie and humid.",
-      "style": "An eerie, humid Southern Gothic Americana ballad with a droning pump organ, bowed upright bass, slide resonator guitar, and sparse fingerpicked acoustic guitar.",
-      "production": "The production is hushed and ominous, with slow foot stomps, distant hand claps, and natural room reverb that evokes a haunted bayou night.",
+      "style": "Southern Gothic Americana, Americana noir ballad, droning pump organ, bowed upright bass, slide resonator guitar, sparse fingerpicked acoustic guitar, slow foot stomps, distant hand claps, natural room reverb, eerie, humid, hushed, ominous",
       "persona": "female-alto",
-      "bpm": 68,
-      "bpm_range": [56, 90],
+      "multi_voice": false,
+      "bpm": 102,
+      "bpm_range": [84, 135],
       "key": "D minor",
       "time_signature": "6/8",
-      "syllables_per_sec": 3.0
+      "checkpoint": "int8",
+      "max_duration": 300
     },
     "appalachian-outlaw": {
       "description": "Driving old-time string band with an outlaw edge: clawhammer banjo, fiddle, stomp and clap.",
-      "style": "A raw, rowdy Appalachian old-time string band song with an outlaw edge, driven by clawhammer banjo, sawing fiddle, and flatpicked acoustic guitar.",
-      "production": "The production is live and energetic, with slapped upright bass, stomp-and-clap percussion, and a modal mountain melody.",
+      "style": "Appalachian old-time string band, outlaw country edge, clawhammer banjo, sawing fiddle, flatpicked acoustic guitar, slapped upright bass, stomp and clap percussion, modal mountain melody, raw, rowdy, live, energetic",
       "persona": "male-baritone",
+      "multi_voice": false,
       "bpm": 128,
       "bpm_range": [104, 152],
       "key": "A minor",
       "time_signature": "4/4",
-      "syllables_per_sec": 4.0
+      "checkpoint": "int8",
+      "max_duration": 300
     },
     "murder-ballad": {
       "description": "Traditional Appalachian murder-ballad waltz: modal, sparse, lonesome fiddle drone, voice and guitar only.",
-      "style": "A lonesome, haunting Appalachian murder ballad in the manner of a traditional folk waltz, with sparse fingerpicked acoustic guitar and a droning fiddle.",
-      "production": "The arrangement is a sparse voice-and-guitar performance with soft upright bass, intimate and organic, like a song sung by a campfire.",
+      "style": "Appalachian murder ballad, traditional folk waltz, sparse fingerpicked acoustic guitar, droning fiddle, soft upright bass, voice and guitar, campfire intimacy, lonesome, haunting, organic",
       "persona": "female-alto",
+      "multi_voice": false,
       "bpm": 88,
       "bpm_range": [72, 108],
       "key": "D minor",
       "time_signature": "3/4",
-      "syllables_per_sec": 3.0
+      "checkpoint": "int8",
+      "max_duration": 300
     },
     "brimstone-gospel": {
       "description": "Dark revival gospel: stomps, claps, pump organ and call-and-response gang vocals.",
-      "style": "A dark Southern gospel revival song with hellfire sermon energy, driven by heavy foot stomps, hand claps, pump organ, and gritty slide resonator guitar.",
-      "production": "The production is raw and powerful, with upright bass and call-and-response gang vocals on the chorus, like a packed country church on fire.",
+      "style": "dark Southern gospel, revival, hellfire sermon energy, heavy foot stomps, hand claps, pump organ, gritty slide resonator guitar, upright bass, call and response gang vocals on the chorus, packed country church, raw, powerful",
       "persona": "duet",
+      "multi_voice": true,
       "bpm": 96,
       "bpm_range": [80, 120],
       "key": "C minor",
       "time_signature": "4/4",
-      "syllables_per_sec": 3.5
+      "checkpoint": "int8",
+      "max_duration": 300
     }
   }
 }

@@ -9,6 +9,7 @@
       - every node from ComfyUI-MelBandRoFormer and audio-separation-nodes-comfyui
       - TTS-Audio-Suite's RVC Engine, Voice Changer, Load RVC Character Model and RVC pitch options
       - ComfyUI-HQ-Audio's HighQualityAudioSaver (32-bit float WAV export) and AudioAdjustVolume
+      - ComfyUI's native YuE2 nodes (Graph A)
 
     Dropdown lists that contain local file names (models, audio, anything with a path or file
     extension) are emptied and marked "local_files_stripped": true, so the tracked file has no
@@ -45,7 +46,8 @@ $classNames = @(
     'CheckpointLoaderSimple', 'ModelSamplingAuraFlow', 'ConditioningZeroOut', 'KSampler', 'LoadAudio', 'SaveAudio', 'SaveAudioAdvanced', 'PreviewAudio',
     'VAEDecodeAudio', 'VAEDecodeAudioTiled', 'VAEEncodeAudio',
     'RVCEngineNode', 'UnifiedVoiceChangerNode', 'LoadRVCModelNode', 'RVCPitchOptionsNode',
-    'HighQualityAudioSaver', 'AudioAdjustVolume'
+    'HighQualityAudioSaver', 'AudioAdjustVolume',
+    'YuE2GenerateMusic', 'YuE2GenerateABC', 'EmptyYuE2LatentAudio', 'PreviewAny'
 )
 $classPattern = '(?i)acestep'
 # Node packs exported in full (matched against the end of python_module).
@@ -62,6 +64,7 @@ $required = [ordered]@{
     'LoadAudio'                  = { param($n) $n.Contains('LoadAudio') }
     'SaveAudio'                  = { param($n) $n.Contains('SaveAudio') }
     'HighQualityAudioSaver (WAV)' = { param($n) $n.Contains('HighQualityAudioSaver') }
+    'YuE2 (Graph A)'             = { param($n) $n.Contains('YuE2GenerateABC') -and $n.Contains('YuE2GenerateMusic') -and $n.Contains('EmptyYuE2LatentAudio') }
 }
 
 $fileLike = '(?i)([\\/]|\.(pth|index|safetensors|sft|ckpt|pt|bin|onnx|gguf|wav|flac|mp3|ogg|m4a|aiff?|opus|json|ya?ml|txt|png|jpe?g|webp|mp4|webm|npy|npz)$)'
