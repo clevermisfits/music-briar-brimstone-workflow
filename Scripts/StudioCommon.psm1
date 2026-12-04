@@ -146,11 +146,14 @@ function Wait-ComfyPrompt {
         [Parameter(Mandatory)][string]$Url,
         [Parameter(Mandatory)][string]$PromptId,
         [int]$TimeoutSec = 1800,
-        [string]$Activity = 'ComfyUI job'
+        [string]$Activity = 'ComfyUI job',
+        # Optional: runs on every poll (e.g. to sample GPU memory while the job runs).
+        [scriptblock]$OnPoll
     )
     $base = $Url.TrimEnd('/')
     $start = Get-Date
     while ($true) {
+        if ($OnPoll) { & $OnPoll }
         $entry = (Invoke-RestMethod -Uri "$base/history/$PromptId" -TimeoutSec 30).$PromptId
         if ($entry -and $entry.status -and $entry.status.completed) { break }
         if ($entry -and $entry.status -and $entry.status.status_str -eq 'error') { break }
@@ -244,7 +247,7 @@ function Get-SyllableCount {
     foreach ($m in [regex]::Matches($Text.ToLowerInvariant(), "[a-z][a-z']*")) {
         $w = $m.Value.Replace("'", '')
         $n = [regex]::Matches($w, '[aeiouy]+').Count
-        if ($n -gt 1 -and $w -match '[^aeiouyl]e$') { $n-- }        # silent final e: hole, place
+        if ($n -gt 1 -and ($w -match '[^aeiouyl]e$' -or $w -match '[aeiouy]le$')) { $n-- }  # silent final e: place, hole (not table)
         elseif ($n -gt 1 -and $w -match '[^aeiouytd]ed$') { $n-- }  # silent -ed: filled, raised (not ended)
         $total += [math]::Max(1, $n)
     }

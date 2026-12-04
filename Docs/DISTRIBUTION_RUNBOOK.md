@@ -6,7 +6,7 @@ It was adapted from the music-speakeasy-workflow runbook. If you already did Pha
 
 > **Two artists, one label: check these before the first release.**
 > - **Symphonic plan:** Symphonic Starter covers **one primary artist** (see Phase 2). If the Starter account already releases the speakeasy artist, Briar & Brimstone needs a plan that allows a second primary artist, or a second account.
-> - **One ISRC ledger:** both projects mint ISRCs under the same registrant code. Point `IsrcLedgerPath` in **both** projects' `studio.config.local.json` at the same file (for example a `Releases` folder outside both repos), or two releases can get the same ISRC.
+> - **One ISRC ledger:** every Clever Misfits project mints ISRCs under the same registrant code, so they must all point `IsrcLedgerPath` at **one shared file** (for example a `Releases` folder outside every repo). Create it once, before the first release of any project, and set the same path in every project's `studio.config.local.json`. `New-ReleasePackage.ps1` refuses to mint an ISRC while `IsrcLedgerPath` is empty, so it can never start a second ledger.
 
 ---
 
@@ -26,7 +26,7 @@ An ISRC permanently identifies a sound recording (`US-<REG>-<YY>-<NNNNN>`). Owni
    "IsrcRegistrantCode": "<YOUR_3_CHAR_CODE>",
    "IsrcLedgerPath": "<shared folder>/isrc_ledger.json"
    ```
-   Leave `IsrcLedgerPath` empty only if this is the sole project minting under the code; the ledger then lives at `<ReleasesDir>\isrc_ledger.json`.
+   `IsrcLedgerPath` must be the one shared Clever Misfits ledger (the same path in every project). This repo refuses to mint an ISRC while it is empty.
 3. **What about UPC barcodes?** A UPC identifies the release wrapper (single/EP/album), while Spotify tracks streams by **ISRC**. For digital singles on Symphonic Starter, using Symphonic's free auto-generated UPC while supplying **your own ISRC** gives you full track portability at $0 extra. If you later press vinyl/CDs or want company-owned barcodes on flagship albums, buy a flat **$30 GS1 US Single GTIN** (no renewal fee) at **https://my.gs1us.org/** and pass `-Upc <12-digit-gtin>` to `Scripts/New-ReleasePackage.ps1`.
 
 ### 2. ASCAP Writer + Publisher ($0 — `ascap.com`)

@@ -4,6 +4,17 @@ Choices that shape how the pipeline is built, with the evidence behind them. New
 
 Entries dated 2026-11-27 were made in `music-speakeasy-workflow`, which this toolset was copied from on 2026-12-01; they still apply here.
 
+## 2026-12-04 — Shared fixes from Motley Pirates and Speakeasy
+
+**Decision.**
+- **Stems metadata.** `Export-SongStems.ps1` copies the draft's `generator` block, the preset, `multi_voice` and a `lead_vocal` note into `track_meta.json`, and never RVC-converts a `multi_voice` preset (none here is one yet). `New-SongDraft.ps1`'s `generator` block now names the model and licence (`ACE-Step 1.5 (2B turbo)`, `Apache-2.0`).
+- **Syllables.** `Get-SyllableCount` treats a vowel + "le" ending as silent ("hole", "whale", "smile"; "table" and "bottle" still count 2), so lyric lint and duration estimates stop over-counting.
+- **`Wait-ComfyPrompt -OnPoll`.** An optional script block run on every poll (to sample GPU memory).
+- **ISRC ledger.** `New-ReleasePackage.ps1` refuses to mint an ISRC while `IsrcLedgerPath` is empty, instead of starting `Releases/isrc_ledger.json`. All Clever Misfits projects share one registrant code and must share one ledger. No ledger existed in any repo, so nothing is lost.
+- **YouTube notes.** They name the drafting model and its licence from `track_meta.json` (falling back to ACE-Step 1.5 / Apache-2.0), leave out the `ISRC:` line while it is `PENDING`, and show the site link only with `-StageFaircamp`. The Symphonic paperwork is unchanged.
+
+**Why.** These were made in `music-motleypirates-workflow` and `music-speakeasy-workflow` (2026-12-03/04) and apply here unchanged. The ledger rule closes the case where two projects each start a ledger and mint the same ISRC.
+
 ## 2026-12-04 — Research skill: X and Bluesky replace Reddit as the social pulse
 
 **Decision.** The `song-opportunity-research` skill's Stage 1 now reads YouTube Music and YouTube comments, then runs a social pulse on **X** and **Bluesky** in the built-in browser. You sign in there yourself, and the skill only reads. The Reddit pulse is removed. The rubric counts X and Bluesky posts the way it counted Reddit threads (criteria 3 and 4 only; one post is one source). The change was taken from `music-motleypirates-workflow` (commit `a7ea88e`, 2026-12-03). Its YuE2 demo sizing was left out, so demos stay at ACE-Step's `-Duration 45 -Variations 2`. The comments step tries YouTube Music's Comments tab first, which loaded signed out on 2026-12-04 when youtube.com watch pages showed none. `.claude/` and `.agents/` copies are kept identical.

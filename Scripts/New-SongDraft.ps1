@@ -323,6 +323,7 @@ $meta = [ordered]@{
     lyrics             = $lyrics
     takes              = @($takes)
     generator          = [ordered]@{
+        model = 'ACE-Step 1.5 (2B turbo)'; weights_license = 'Apache-2.0'
         workflow = 'Workflows/01_draft_acestep_api.json'; checkpoint = $ckpt
         shift = $template[(Find-ComfyNode $template 'Model Sampling')]['inputs']['shift']
         steps = $smp['steps']; cfg = $smp['cfg']; sampler = $smp['sampler_name']; scheduler = $smp['scheduler']

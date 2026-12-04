@@ -115,6 +115,21 @@ if (-not $Key -and $draftMeta) { $Key = $draftMeta.key }
 if (-not $TimeSignature -and $draftMeta) { $TimeSignature = $draftMeta.time_signature }
 $take = if ($draftMeta) { $draftMeta.takes | Where-Object { $_.file -eq $source.Name } | Select-Object -First 1 } else { $null }
 
+# Duet and gang-vocal presets (multi_voice) hold several singers in one vocal stem: never RVC-convert them.
+$presetName = if ($draftMeta -and $draftMeta.preset) { [string]$draftMeta.preset } else { $null }
+$multiVoice = $false
+if ($presetName) {
+    $presetFile = Join-Path $repo 'Styles\genre_presets.json'
+    $presetDoc = Get-Content -LiteralPath $presetFile -Raw | ConvertFrom-Json -AsHashtable -Depth 20
+    if ($presetDoc.presets.ContainsKey($presetName)) { $multiVoice = [bool]$presetDoc.presets[$presetName].multi_voice }
+}
+if ($multiVoice -and -not $SkipRvc) {
+    if ($PSBoundParameters.ContainsKey('VoiceModel')) {
+        throw "Preset '$presetName' is multi_voice (several singers in one vocal stem), which is never RVC-converted. Leave -VoiceModel unset or pass -SkipRvc."
+    }
+    Write-Host "Preset '$presetName' is multi_voice: RVC skipped, the ACE-Step vocal stays." -ForegroundColor Yellow
+    $SkipRvc = [switch]$true
+}
 if (-not $SongSlug) {
     $SongSlug = if ($draftMeta -and $draftMeta.slug) { $draftMeta.slug } else { $source.BaseName }
 }
@@ -228,6 +243,10 @@ $meta = [ordered]@{
     created         = (Get-Date).ToString('o')
     source_wav      = $source.FullName
     source_take     = if ($take) { [ordered]@{ take = $take.take; seed = $take.seed } } else { $null }
+    preset          = $presetName
+    multi_voice     = $multiVoice
+    lead_vocal      = if ($SkipRvc) { 'AI-generated: the ACE-Step vocal, not the artist singing' } else { 'RVC-converted lead vocal' }
+    generator       = if ($draftMeta -and $draftMeta.generator) { $draftMeta.generator } else { $null }
     bpm             = if ($Bpm) { $Bpm } else { $null }
     key             = if ($Key) { $Key } else { $null }
     time_signature  = if ($TimeSignature) { $TimeSignature } else { $null }
