@@ -7,7 +7,7 @@ When listeners go looking for holiday and seasonal songs, and the dates by which
 - **Release by:** the date the song should be live everywhere, at or before demand starts climbing. Short holidays: 3 weeks before the day. Long seasons (Halloween, Christmas): 6–8 weeks before, because listeners start building playlists early.
 - **Submit to Symphonic by:** release by minus 3 weeks, so Spotify for Artists editorial pitching unlocks (`Docs/DISTRIBUTION_RUNBOOK.md` asks for 2–3 weeks).
 - **Start drafting by:** submit by minus 2 weeks, for drafting, picking a winner, stems, the MorningDAW mix, and `New-ReleasePackage.ps1`.
-- The demand windows are planning estimates, not measured figures. When a run has evidence (YouTube Music autocomplete turning seasonal, vidIQ `searchDemandGrowthPct`, Reddit threads asking for seasonal playlists), note it in that run's report and adjust this table if the timing is consistently off.
+- The demand windows are planning estimates, not measured figures. When a run has evidence (YouTube Music autocomplete turning seasonal, vidIQ `searchDemandGrowthPct`, X or Bluesky posts asking for seasonal playlists), note it in that run's report and adjust this table if the timing is consistently off.
 
 ## 2027 deadlines
 

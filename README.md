@@ -41,7 +41,7 @@ Personas: `male-baritone` (gravelly, weathered), `male-growl` (very deep, raspy 
 | `Docs/` | Runbooks and architecture notes |
 | `Lyrics/` | Song lyric and structure text files (provenance in `Lyrics/README.md`) |
 | `Research/` | Weekly song-opportunity reports and the research skip list |
-| `.claude/skills/song-opportunity-research/` | Skill: weekly song research (YouTube Music direct + Reddit pulse by default, 0 credits; optional vidIQ follow-up when asked) |
+| `.claude/skills/song-opportunity-research/` | Skill: weekly song research (YouTube Music direct + X/Bluesky social pulse by default, 0 credits; optional vidIQ follow-up when asked) |
 | `studio.config.example.json` | Template for the local config (no personal paths) |
 | `CLAUDE.md` | Project rules for Claude Code sessions |
 

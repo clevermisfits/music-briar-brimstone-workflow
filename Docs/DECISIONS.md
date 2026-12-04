@@ -4,6 +4,12 @@ Choices that shape how the pipeline is built, with the evidence behind them. New
 
 Entries dated 2026-11-27 were made in `music-speakeasy-workflow`, which this toolset was copied from on 2026-12-01; they still apply here.
 
+## 2026-12-04 — Research skill: X and Bluesky replace Reddit as the social pulse
+
+**Decision.** The `song-opportunity-research` skill's Stage 1 now reads YouTube Music and YouTube comments, then runs a social pulse on **X** and **Bluesky** in the built-in browser. You sign in there yourself, and the skill only reads. The Reddit pulse is removed. The rubric counts X and Bluesky posts the way it counted Reddit threads (criteria 3 and 4 only; one post is one source). The change was taken from `music-motleypirates-workflow` (commit `a7ea88e`, 2026-12-03). Its YuE2 demo sizing was left out, so demos stay at ACE-Step's `-Duration 45 -Variations 2`. The comments step tries YouTube Music's Comments tab first, which loaded signed out on 2026-12-04 when youtube.com watch pages showed none. `.claude/` and `.agents/` copies are kept identical.
+
+**Why.** Reddit cannot be read by any of Claude's tools: the built-in browser, Claude in Chrome and web search all refuse reddit.com, even a page you opened. None of this repo's runs completed a Reddit pulse. X and Bluesky both load once you are signed in, and their search operators (`since:`, and `min_faves:` on X) filter to recent posts. Speakeasy made the same change on 2026-12-04.
+
 ## 2026-12-03 — Prose captions, lyric-sized durations, no automatic dry-vocal cue
 
 **Decision.** Preset captions in `Styles/genre_presets.json` are prose in the official examples' order (genre and instruments, persona, production), anchored on attested genres (outlaw country, Southern rock, blues rock, Americana). The `outlaw-blues-rock` preset and `male-growl` persona are added from the caption that worked on "Every Saint Has a Shovel". `New-SongDraft.ps1` no longer appends "dry upfront studio lead vocals, minimal reverb, clean separation" (it is opt-in as `-DryVocalCue`, reworded). It estimates `duration` from the lyric's syllables and the preset's `syllables_per_sec` instead of a fixed 150-180 s, lints lyrics (6-10 syllables a line, known section tags, an ending tag), and drafts 5 takes by default. `Set-SongEnd.ps1` records the measured singing rate.
